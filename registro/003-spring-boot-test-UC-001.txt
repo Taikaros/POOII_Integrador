@@ -1,0 +1,68 @@
+Comando: /spring-boot-test UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-27 21:59:23
+Fin: 2026-11-27 22:01:58  código de salida: 0
+
+[skill]  -> completed
+[glob] docs/use_cases/UC-001* -> completed
+[shell] ls -la; echo "---"; ls docs; echo "---"; ls docs/use_cases; echo "---"; find src -type d | head -50 -> completed
+[read]  -> completed
+[shell] find src -type f | sort; echo "---"; cat pom.xml -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ls docs/adr; echo "---"; cat docs/adr/*.md | head -120; echo "---"; cat src/main/resources/db/migration/V001__create_taller_table.sql -> completed
+[shell] grep -rn "UseCase\|@interface" --include=*.java src | head; echo "---"; cat src/main/jte/layout/marco.jte; echo "---"; cat src/main/java/edu/unam/talleres/controller/InicioController.java; echo "---"; cat src/main/java/edu/unam/talleres/model/TallerException.java; echo "---"; ls src/test; ls src/test/java/edu/unam/talleres -> completed
+[shell] ls ~/.m2/repository/org/springframework/boot/ 2>/dev/null | head -40; find ~/.m2/repository/org/springframework/boot -name "*webmvc-test*.jar" | head -> completed
+[shell] unzip -l ~/.m2/repository/org/springframework/boot/spring-boot-webmvc-test/4.1.1/spring-boot-webmvc-test-4.1.1.jar | grep -i "AutoConfigureMockMvc\|MockMvc" | head; echo "---"; unzip -l ~/.m2/repository/org/springframework/boot/spring-boot-test/4.1.1/spring-boot-test-4.1.1.jar | grep "SpringBootTest.class" -> completed
+[shell] cd /home/leakss/Documentos/POO2/REPO/POOII_Integrador && ./mvnw -q -o dependency:tree -Dscope=test 2>&1 | tail -60 -> completed
+[shell] ls ~/.m2/repository/org/assertj/assertj-core 2>/dev/null; ls ~/.m2/repository/org/junit/jupiter/junit-jupiter 2>/dev/null; ls ~/.m2/repository/org/hamcrest 2>/dev/null -> completed
+[shell] ls ~/.m2/repository/org/junit/jupiter/; ls ~/.m2/repository/org/junit/jupiter/junit-jupiter-params 2>/dev/null -> completed
+[write]  -> completed
+[write]  -> completed
+[shell] cd /home/leakss/Documentos/POO2/REPO/POOII_Integrador && ./mvnw -o -q test -Dtest=UC001DarDeAltaUnTallerTest 2>&1 | tail -80 -> completed
+[shell] cd /home/leakss/Documentos/POO2/REPO/POOII_Integrador && ls target/surefire-reports 2>/dev/null && grep -h "tests=" target/surefire-reports/TEST-edu.unam.talleres.UC001*.xml | head -3 -> completed
+[shell] cd /home/leakss/Documentos/POO2/REPO/POOII_Integrador && ./mvnw -o test 2>&1 | grep -E "Tests run|BUILD|ERROR|FAIL" | head -30 -> completed
+[shell] cd /home/leakss/Documentos/POO2/REPO/POOII_Integrador && git status --short -> completed
+[read]  -> completed
+Listo. UC-001 está en **Status: Approved**, así que escribí las pruebas directamente.
+
+## Archivos
+
+- `src/main/java/edu/unam/talleres/UseCase.java` — anotación `@UseCase` (no existía), con `id`, `scenario` y `businessRules`.
+- `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java` — 10 pruebas con `@SpringBootTest`, `@AutoConfigureMockMvc` y MockMvc, sobre el esquema que aplica Flyway (`ddl-auto=validate`).
+
+## Cobertura de la especificación
+
+| Escenario / regla | Prueba |
+|---|---|
+| Flujo principal (steps 3–5) | `daDeAltaUnTallerYLoConfirma`: persiste nombre, fecha y cupo, redirige a `/talleres/nuevo` y deja el mensaje «Taller dado de alta.» |
+| BR-003: nace abierto | `elTallerNaceAbiertoYPuedeRecibirInscripciones`: el taller recién creado admite una inscripción |
+| BR-001: nombre obligatorio | `sinNombreMuestraElMensajeYNoCreaElTaller`: mensaje «El nombre es obligatorio.», conserva los datos y no modifica el taller existente |
+| BR-001: fecha obligatoria | `sinFechaMuestraElMensajeYNoCreaElTaller` |
+| BR-001: formato dd/mm/aaaa | `fechaConFormatoInvalidoMuestraElMensajeYNoCreaElTaller` (31/02/2027) |
+| BR-001: fecha posterior a hoy | `fechaNoPosteriorAHoyMuestraElMensajeYNoCreaElTaller` |
+| BR-002: cupo entero | `cupoNoEnteroMuestraElMensajeYNoCreaElTaller` |
+| BR-002: cupo 1–100 | `cupoFueraDeRangoMuestraElMensajeYNoCreaElTaller` (0 y 101) |
+| A1: no persiste y vuelve a la vista | Todas las pruebas de A1 verifican `alta/formulario`, el formulario con los datos ingresados y `count == 0` (o el taller previo intacto) |
+| A2: abandona el alta | `abandonarElAltaNoPersisteNada`: formulario vacío y ningún taller creado |
+
+## Resultado
+
+```
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+(10 de UC-001 + 2 de `ArquitecturaTest`; la anotación nueva no rompe las capas.)
+
+No se editó `**Status:**`.
+
+Siguiente: `/coverage-check UC-001`
+
+Sesión: ses_de0560235ffe3YrGTZddvXii0y
