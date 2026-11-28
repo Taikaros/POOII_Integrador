@@ -1,0 +1,74 @@
+Comando: /spring-boot-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-27 22:02:17
+Fin: 2026-11-27 22:07:16  código de salida: 0
+
+[skill]  -> completed
+[glob] docs/**/adr/*.md -> completed
+[shell] ls docs/use_cases/ && ls src/main/java/edu/unam/talleres/ && ls src/test/java/edu/unam/talleres/ 2>/dev/null -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] find src/main/java src/main/resources -type f | sort -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ls src/main/resources/templates 2>/dev/null; find src/main/resources -type d; cat pom.xml | head -100 -> completed
+[shell] find src/main/jte -type f | sort -> completed
+[shell] sed -n '1,200p' docs/requirements.md -> completed
+[read]  -> completed
+[shell] ls src/test/resources 2>/dev/null; find src/test -type f | sort; sed -n '100,200p' pom.xml -> completed
+[shell] ls ~/.m2/repository/org/mockito/mockito-core 2>/dev/null; ls ~/.m2/repository/org/springframework/spring-test 2>/dev/null; mvn -v 2>/dev/null | head -3 -> completed
+[shell] mvn -o -q dependency:tree -Dscope=test 2>&1 | grep -iE "mockito|assertj|junit-jupiter|spring-test" | head -20 -> completed
+[shell] mvn -o test -Dtest=UC001DarDeAltaUnTallerTest 2>&1 | tail -40 -> completed
+Now I'll write the tests. First the main test class:
+
+[write]  -> completed
+[shell] find ~/.m2/repository/org/springframework/spring-test -name "*.jar" | tail -2 | xargs -I{} sh -c 'unzip -l "{}" | grep -i "MockitoBean" | head' -> completed
+[shell] find ~/.m2/repository/org/springframework/spring-test -name "*.jar" | tail -1 | xargs -I{} sh -c 'unzip -l "{}" | grep -i "MockitoSpyBean"' -> completed
+[write]  -> completed
+[shell] mvn -o test -Dtest='UC002*' 2>&1 | tail -60 -> completed
+[read]  -> completed
+[write]  -> completed
+[shell] mvn -o test -Dtest='UC002InscribirUnParticipanteCambioDeTallerTest' 2>&1 | tail -50 -> completed
+[shell] mvn -o test 2>&1 | grep -E "Tests run|ERROR|BUILD|FAIL" | tail -30 -> completed
+[shell] git status --short && git diff --stat -> completed
+[read]  -> completed
+Listo. UC-002 está en **Status: Approved** (no lo modifiqué) y ya tiene su suite de pruebas.
+
+## Archivos creados
+
+**`src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java`** — 11 pruebas sobre `MockMvc` + H2/Flyway:
+
+| Escenario | Prueba |
+|---|---|
+| Flujo principal | `inscribeUnParticipanteYLoConfirma` (persiste VIGENTE, redirige y muestra “Participante inscripto.”) |
+| Paso 2 | `elFormularioMuestraLosTalleresAbiertos` |
+| A1 | sin taller, taller inexistente, sin nombre, sin documento (mensaje en español y datos conservados) |
+| A2 | `conCupoCompletoMuestraElMensajeYNoInscribe` |
+| A3 | `conDocumentoYaInscriptoMuestraElMensajeYNoInscribe` |
+| A5 | `abandonarLaInscripcionDescartaLosDatos` |
+| BR-002 / BR-003 | una inscripción cancelada libera cupo y permite reinscribir el mismo documento |
+
+**`src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java`** — A4 con servicio, controlador y base reales: intercala en otra transacción la modificación del taller para provocar el fallo de bloqueo optimista y verifica el mensaje “El taller cambió y la inscripción no quedó hecha.” sin persistir nada.
+
+Cada método lleva `@UseCase` con el encabezado exacto del flujo y sus `BR-*`. Los datos se arman en cada prueba; no se tocó ninguna migración ni `ddl-auto`.
+
+## Resultado
+
+```
+Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Siguiente: `/coverage-check UC-002`
+
+Sesión: ses_de0535aacffeFw5N0vfdBCFYvM
