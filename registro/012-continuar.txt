@@ -1,0 +1,12 @@
+Comando: continuar ses_de0418d39ffeBwRoDRVD3ceJFP: El IT que generaste falla en ./mvnw verify: sinTallerMuestraElMensajeYNoInscribe espera ver 'El taller es obligatorio.' y no aparece (Locator expected to be visible, UC002InscribirUnParticipanteIT.java:115). Revisá el mensaje real que devuelve el controlador y renderiza la plantilla, y corregí la prueba para verificar ese mensaje exacto sin cambiar el comportamiento de la aplicación. Corré ./mvnw verify hasta que pase y no edites nada de registro/.
+Modelo: google/gemini-3.5-flash-lite
+Inicio: 2026-11-27 22:23:19
+Fin: 2026-11-27 22:23:48  código de salida: 1
+
+[read]  -> completed
+[read]  -> completed
+[edit]  -> completed
+[shell] mvn test -Dtest=UC002InscribirUnParticipanteIT -> completed
+[read]  -> completed
+[edit]  -> completed
+Sesión: ses_de0418d39ffeBwRoDRVD3ceJFP
