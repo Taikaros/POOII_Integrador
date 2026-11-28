@@ -1,0 +1,8 @@
+Comando: continuar ses_de037b9c5ffertNo9HbrxADXMO: Seguí y aplicá ya el cambio de ADR-006: en ConsultaService.consulta devolvé Optional<ConsultaResultado> (quitá .orElse(null)); en ConsultaController resolvé el Optional vacío mostrando el mensaje de taller no válido en la misma vista. No explore más: editá esos dos archivos y corré ./mvnw verify.
+Modelo: google/gemini-3.6-flash
+Inicio: 2026-11-27 22:34:01
+Fin: 2026-11-27 22:34:06  código de salida: 1
+
+[grep] taller no -> completed
+[grep] .* -> completed
+Sesión: ses_de037b9c5ffertNo9HbrxADXMO
