@@ -1,0 +1,178 @@
+Comando: /implement Reorganizar todos los paquetes segun ADR-005: mover las clases a controller, service, model, repository y dto sin cambiar el comportamiento; actualizar imports y directivas @param de las plantillas JTE
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-27 21:54:27
+Fin: 2026-11-27 21:57:57  código de salida: 0
+
+I'll start by loading the `implement` skill and reading ADR-005.
+
+[skill]  -> completed
+[glob] docs/**/adr/*.md -> completed
+[read]  -> completed
+[shell] find src -type d | sort -> completed
+[shell] find src/main/java src/main/jte -type f | sort -> completed
+[shell] git status --short && git log --oneline -5 -> completed
+[shell] find src/test -type f 2>/dev/null | sort; cat registro/002-implement-Reorganizar_todos_los_paquetes_segun_ADR.txt -> completed
+[shell] for f in $(find src/main/java -type f | sort); do echo "=== $f"; cat "$f"; done -> completed
+[shell] for f in $(find src/main/jte -type f | sort); do echo "=== $f"; cat "$f"; done -> completed
+[shell] cat pom.xml; ls src/test 2>/dev/null; grep -rn "uc_arch\|ArchUnit\|archunit" --include=*.java --include=*.xml . | head -30 -> completed
+[shell] grep -rn "Status:" docs/use_cases/ 2>/dev/null | head; ls docs -> completed
+[shell] grep -rn "edu.unam.talleres" --include=*.java --include=*.jte --include=*.md --include=*.properties --include=*.yml . | grep -v "^./src/main/java" | grep -v "^./src/main/jte" | head -40 -> completed
+Now I'll move the files into the layer packages.
+
+[shell] mkdir -p src/main/java/edu/unam/talleres/{controller,service,model,repository,dto}
+git mv src/main/java/edu/unam/talleres/alta/Taller.java src/main/java/edu/unam/talleres/model/Taller.java
+git mv src/main/java/edu/unam/talleres/alta/TallerException.java src/main/java/edu/unam/talleres/model/TallerException.java
+git mv src/main/java/edu/unam/talleres/inscribir/Inscripcion.java src/main/java/edu/unam/talleres/model/Inscripcion.java
+git mv src/main/java/edu/unam/talleres/inscribir/InscripcionException.java src/main/java/edu/unam/talleres/model/InscripcionException.java
+git mv src/main/java/edu/unam/talleres/alta/TallerRepository.java src/main/java/edu/unam/talleres/repository/TallerRepository.java
+git mv src/main/java/edu/unam/talleres/inscribir/InscripcionRepository.java src/main/java/edu/unam/talleres/repository/InscripcionRepository.java
+git mv src/main/java/edu/unam/talleres/alta/TallerService.java src/main/java/edu/unam/talleres/service/TallerService.java
+git mv src/main/java/edu/unam/talleres/inscribir/InscripcionService.java src/main/java/edu/unam/talleres/service/InscripcionService.java
+git mv src/main/java/edu/unam/talleres/cancelar/CancelacionService.java src/main/java/edu/unam/talleres/service/CancelacionService.java
+git mv src/main/java/edu/unam/talleres/consultar/ConsultaService.java src/main/java/edu/unam/talleres/service/ConsultaService.java
+git mv src/main/java/edu/unam/talleres/alta/FormularioAltaTaller.java src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java
+git mv src/main/java/edu/unam/talleres/inscribir/FormularioInscripcion.java src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java
+git mv src/main/java/edu/unam/talleres/inscribir/TallerOpcion.java src/main/java/edu/unam/talleres/dto/TallerOpcion.java
+git mv src/main/java/edu/unam/talleres/cancelar/FormularioCancelacion.java src/main/java/edu/unam/talleres/dto/FormularioCancelacion.java
+git mv src/main/java/edu/unam/talleres/cancelar/InscripcionOpcion.java src/main/java/edu/unam/talleres/dto/InscripcionOpcion.java
+git mv src/main/java/edu/unam/talleres/consultar/ConsultaFormulario.java src/main/java/edu/unam/talleres/dto/ConsultaFormulario.java
+git mv src/main/java/edu/unam/talleres/consultar/InscriptoOpcion.java src/main/java/edu/unam/talleres/dto/InscriptoOpcion.java
+git mv src/main/java/edu/unam/talleres/alta/TallerController.java src/main/java/edu/unam/talleres/controller/TallerController.java
+git mv src/main/java/edu/unam/talleres/inscribir/InscripcionController.java src/main/java/edu/unam/talleres/controller/InscripcionController.java
+git mv src/main/java/edu/unam/talleres/cancelar/CancelacionController.java src/main/java/edu/unam/talleres/controller/CancelacionController.java
+git mv src/main/java/edu/unam/talleres/consultar/ConsultaController.java src/main/java/edu/unam/talleres/controller/ConsultaController.java
+git mv src/main/java/edu/unam/talleres/inicio/InicioController.java src/main/java/edu/unam/talleres/controller/InicioController.java
+find src/main/java -type d -empty -delete
+find src/main/java -type f | sort -> completed
+[shell] python3 - <<'PY'
+import pathlib, re
+
+root = pathlib.Path('src/main/java/edu/unam/talleres')
+layers = {
+    'controller': ['CancelacionController','ConsultaController','InicioController','InscripcionController','TallerController'],
+    'dto': ['ConsultaFormulario','FormularioAltaTaller','FormularioCancelacion','FormularioInscripcion','InscripcionOpcion','InscriptoOpcion','TallerOpcion'],
+    'model': ['Inscripcion','InscripcionException','Taller','TallerException'],
+    'repository': ['InscripcionRepository','TallerRepository'],
+    'service': ['CancelacionService','ConsultaService','InscripcionService','TallerService'],
+}
+old_pkgs = ['alta','inscribir','cancelar','consultar','inicio']
+mapping = {}
+for layer, names in layers.items():
+    for n in names:
+        pass
+
+# build old->new class map
+old_to_new = {
+ 'alta.Taller':'model.Taller','alta.TallerException':'model.TallerException',
+ 'alta.TallerRepository':'repository.TallerRepository','alta.TallerService':'service.TallerService',
+ 'alta.FormularioAltaTaller':'dto.FormularioAltaTaller','alta.TallerController':'controller.TallerController',
+ 'inscribir.Inscripcion':'model.Inscripcion','inscribir.InscripcionException':'model.InscripcionException',
+ 'inscribir.InscripcionRepository':'repository.InscripcionRepository','inscribir.InscripcionService':'service.InscripcionService',
+ 'inscribir.FormularioInscripcion':'dto.FormularioInscripcion','inscribir.TallerOpcion':'dto.TallerOpcion',
+ 'inscribir.InscripcionController':'controller.InscripcionController',
+ 'cancelar.FormularioCancelacion':'dto.FormularioCancelacion','cancelar.InscripcionOpcion':'dto.InscripcionOpcion',
+ 'cancelar.CancelacionService':'service.CancelacionService','cancelar.CancelacionController':'controller.CancelacionController',
+ 'consultar.ConsultaFormulario':'dto.ConsultaFormulario','consultar.InscriptoOpcion':'dto.InscriptoOpcion',
+ 'consultar.ConsultaService':'service.ConsultaService','consultar.ConsultaController':'controller.ConsultaController',
+ 'inicio.InicioController':'controller.InicioController',
+}
+
+for layer, names in layers.items():
+    for name in names:
+        f = root / layer / f'{name}.java'
+        text = f.read_text()
+        # package
+        text = re.sub(r'^package [^;]+;', f'package edu.unam.talleres.{layer};', text, count=1, flags=re.M)
+        # remap imports
+        def repl(m):
+            cls = m.group(1)
+            new = old_to_new.get(cls)
+            if new is None:
+                return m.group(0)
+            return f'import edu.unam.talleres.{new};'
+        text = re.sub(r'import edu\.unam\.talleres\.((?:alta|inscribir|cancelar|consultar|inicio)\.[A-Za-z0-9_]+);', repl, text)
+        # nested class import
+        text = text.replace('import edu.unam.talleres.consultar.ConsultaService.ConsultaResultado;',
+                            'import edu.unam.talleres.dto.ConsultaResultado;')
+        # drop imports of same package
+        lines = text.splitlines()
+        kept = []
+        for ln in lines:
+            m = re.match(r'import edu\.unam\.talleres\.(\w+)\.([A-Za-z0-9_]+);', ln)
+            if m and m.group(1) == layer:
+                continue
+            kept.append(ln)
+        text = '\n'.join(kept) + '\n'
+        # collapse possible double blank lines left by removals (only within import area)
+        text = re.sub(r'\n{3,}', '\n\n', text)
+        f.write_text(text)
+        print('updated', f)
+PY -> completed
+[shell] for f in src/main/java/edu/unam/talleres/controller/*.java src/main/java/edu/unam/talleres/repository/*.java src/main/java/edu/unam/talleres/service/*.java; do echo "=== $f"; sed -n '1,30p' "$f"; done -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[read]  -> completed
+[write]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] find src/main/resources -maxdepth 2 -type f | sort; cat src/main/resources/application.properties 2>/dev/null; cat src/main/resources/application.yml 2>/dev/null -> completed
+[shell] sed -i 's/@param edu\.unam\.talleres\.alta\.FormularioAltaTaller/@param edu.unam.talleres.dto.FormularioAltaTaller/' src/main/jte/alta/formulario.jte
+sed -i 's/@param edu\.unam\.talleres\.cancelar\.FormularioCancelacion/@param edu.unam.talleres.dto.FormularioCancelacion/' src/main/jte/cancelar/formulario.jte
+sed -i 's/@param edu\.unam\.talleres\.consultar\.ConsultaFormulario/@param edu.unam.talleres.dto.ConsultaFormulario/' src/main/jte/consultar/inscriptos.jte
+sed -i 's/@param edu\.unam\.talleres\.inscribir\.FormularioInscripcion/@param edu.unam.talleres.dto.FormularioInscripcion/' src/main/jte/inscribir/formulario.jte
+grep -rn "@param" src/main/jte -> completed
+[shell] mvn -q test-compile 2>&1 | tail -40 -> completed
+[shell] grep -rn "talleres\.\(alta\|inscribir\|cancelar\|consultar\|inicio\)\." src/main/java src/main/jte || echo "sin referencias a paquetes viejos" -> completed
+[shell] git status --short; echo "---"; git diff --stat; echo "--- staged"; git diff --cached --stat -> completed
+[shell] git diff -> completed
+[edit]  -> completed
+[shell] ls -d src/test 2>/dev/null || echo "no hay src/test"; grep -rn "ConsultaResultado" src/main/java src/main/jte -> completed
+[shell] mvn -q clean test-compile 2>&1 | tail -30; echo "EXIT=$?" -> completed
+[shell] timeout 90 mvn -q spring-boot:run > /tmp/opencode/app.log 2>&1; code=$?; tail -25 /tmp/opencode/app.log; echo "EXIT=$code" -> completed
+[shell] grep -rn "package edu\.unam\.talleres\.\(alta\|inscribir\|cancelar\|consultar\|inicio\)" src || echo "paquetes viejos eliminados"
+find src/main/java -type d | sort
+echo "---"
+git status --short -> completed
+Reorganización completa según ADR-005. El proyecto compila limpio y la aplicación arranca sin errores.
+
+## Cambios
+
+**`model`** (entidades y excepciones de dominio)
+- `Taller`, `TallerException`, `Inscripcion`, `InscripcionException`
+
+**`repository`**
+- `TallerRepository`, `InscripcionRepository`
+
+**`service`**
+- `TallerService`, `InscripcionService`, `CancelacionService`, `ConsultaService`
+
+**`dto`** (formularios y opciones)
+- `FormularioAltaTaller`, `FormularioInscripcion`, `FormularioCancelacion`, `ConsultaFormulario`, `TallerOpcion`, `InscripcionOpcion`, `InscriptoOpcion`
+- `ConsultaResultado` se extrajo del record anidado de `ConsultaService` a un archivo propio en `dto`, como lista el ADR.
+
+**`controller`**
+- `TallerController`, `InscripcionController`, `CancelacionController`, `ConsultaController`, `InicioController`
+
+`TalleresApplication` permanece en `edu.unam.talleres`. Se actualizaron todos los `package`, imports y las directivas `@param` de `alta/formulario.jte`, `cancelar/formulario.jte`, `consultar/inscriptos.jte` e `inscribir/formulario.jte`.
+
+## Verificación
+
+- `mvn -q clean test-compile`: exitoso (incluye la generación/precompilación JTE, que tipa los `@param`).
+- `mvn spring-boot:run`: contexto Spring, JPA y Tomcat levantan correctamente.
+- No quedan referencias a `alta`, `inscribir`, `cancelar`, `consultar` ni `inicio` en código ni plantillas.
+- El diff contiene solo movimientos, imports, directivas `@param` y la extracción de `ConsultaResultado`; reglas, mensajes, rutas y vistas no cambian.
+
+## Pendiente respecto de ADR-005
+
+La ADR menciona como consecuencia una prueba ArchUnit que valide ausencia de ciclos y dependencias entre capas. No la creé porque el skill `implement` prohíbe generar tests; la dependencia `archunit-junit5` ya está en el `pom.xml` y no existe todavía `src/test`. Queda como tarea aparte para el skill de pruebas.
+
+`registro/002-...txt` es el archivo del ejecutor, ajeno a la implementación; lo dejé sin tocar.
+
+Sesión: ses_de05a887dffeIzczeh3mVmypRm

@@ -1,6 +1,5 @@
-package edu.unam.talleres.inscribir;
+package edu.unam.talleres.model;
 
-import edu.unam.talleres.alta.Taller;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

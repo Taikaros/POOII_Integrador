@@ -1,5 +1,8 @@
-package edu.unam.talleres.inscribir;
+package edu.unam.talleres.controller;
 
+import edu.unam.talleres.dto.FormularioInscripcion;
+import edu.unam.talleres.model.InscripcionException;
+import edu.unam.talleres.service.InscripcionService;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
