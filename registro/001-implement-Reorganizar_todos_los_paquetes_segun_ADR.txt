@@ -1,0 +1,5 @@
+Comando: /implement Reorganizar todos los paquetes segun ADR-005: mover las clases a controller, service, model, repository y dto sin cambiar el comportamiento; actualizar imports y directivas @param de las plantillas JTE
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-27 21:53:55
+Fin: 2026-11-27 21:53:55  código de salida: 1
+
