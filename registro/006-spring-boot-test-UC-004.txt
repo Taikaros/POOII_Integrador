@@ -1,0 +1,58 @@
+Comando: /spring-boot-test UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-27 22:10:07
+Fin: 2026-11-27 22:11:57  código de salida: 0
+
+I'll load the skill first.
+
+[skill]  -> completed
+[glob] docs/use_cases/UC-004-*.md -> completed
+[glob] docs/adr/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/**/*.jte -> completed
+[glob] src/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ls src/main/resources src/test/resources 2>/dev/null; cat src/main/resources/application.properties 2>/dev/null; cat src/test/resources/application.properties 2>/dev/null -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] FR-004|Inscripto|inscripto -> completed
+[read]  -> completed
+Now I'll write the test class following the existing conventions.
+
+[write]  -> completed
+[shell] ./mvnw -q -o test -Dtest=UC004ConsultarInscriptosTest 2>&1 | tail -60 -> completed
+[shell] ./mvnw -o test -Dtest=UC004ConsultarInscriptosTest 2>&1 | grep -E "Tests run|ERROR|FAIL|BUILD" | head -30 -> completed
+[shell] ./mvnw -o test 2>&1 | grep -E "Tests run:|BUILD" | tail -15 -> completed
+Creé `src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java` (el caso estaba en **Status: Approved**, así que no hubo que preguntar nada) y toda la suite pasa: **39 tests, 0 fallos**.
+
+## Cobertura de UC-004
+
+| Test | Escenario / regla | Qué verifica |
+|---|---|---|
+| `muestraLosTalleresParaElegir` | Flujo principal (pasos 1–2) | `GET /talleres` responde la vista `consultar/inscriptos` con los talleres ordenados y sin consulta activa |
+| `muestraLosInscriptosVigentesDelTallerElegidoConNombreYDocumento` | Flujo principal (pasos 3–4) + `BR-002` | Muestra solo los inscriptos del taller elegido, con nombre y documento, y nada del otro taller; contrasta el modelo y el HTML renderizado |
+| `lasInscripcionesCanceladasNoAparecen` | `BR-001` | Una inscripción cancelada no aparece ni en el modelo ni en la tabla |
+| `unTallerSinInscriptosVigentesLoInforma` | `A1: Taller sin inscriptos vigentes` | Muestra el mensaje «El taller no tiene inscriptos vigentes.» |
+| `abandonarLaConsultaDescartaLaConsulta` | `A2: El bedel abandona la consulta` | La consulta queda sin taller elegido y no se crea, modifica ni elimina ningún dato |
+
+Notas:
+- Seguí la convención existente: `@SpringBootTest`, `@AutoConfigureMockMvc`, `@Transactional`, H2 en memoria con Flyway (`ddl-auto=validate`), y `@UseCase` para marcar caso, escenario y reglas.
+- Los datos se arman en cada test con los repositorios; no toqué migraciones ni el `**Status:**`.
+- No probé el redirect ante un `tallerId` inexistente porque la especificación no define ese flujo.
+
+Siguiente: `/coverage-check UC-004`
+
+Sesión: ses_de04c2fa4ffeiENjekPQK8Gh9R
