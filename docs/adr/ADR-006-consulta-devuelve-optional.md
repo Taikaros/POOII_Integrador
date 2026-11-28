@@ -14,16 +14,17 @@ nuevo.
 ## Decisión
 
 - `ConsultaService.consulta(Long)` devuelve `Optional<ConsultaResultado>`.
-- El controlador de UC-004 decide qué mostrar cuando el `Optional` está vacío:
-  el mismo mensaje de «taller no válido» que ya usa la aplicación cuando el
-  taller elegido no existe, sin crear ni modificar datos.
+- El controlador de UC-004 resuelve el `Optional` y mantiene el comportamiento
+  que ya tiene hoy cuando el taller no existe: vuelve a la lista de talleres,
+  sin crear ni modificar datos. Esta mejora no cambia lo que ve el bedel.
 - El tipo del DTO y la pantalla no cambian: el `Optional` se resuelve antes de
   armar el modelo de la vista.
 
 ## Consecuencias
 
 - La ausencia del taller pasa a estar explicada en la firma del método.
-- El flujo alternativo correspondiente de UC-004 se prueba con un id inexistente
-  y verifica el mensaje en la vista, no solo el valor devuelto por el servicio.
+- La prueba del servicio verifica que el `Optional` está vacío para un id
+  inexistente; la prueba del controlador sigue verificando la redirección a la
+  lista de talleres.
 - Esta decisión no cambia ninguna regla de negocio ni ninguna pantalla que ya
   estuviera funcionando: solo reemplaza el `null` por un `Optional`.
