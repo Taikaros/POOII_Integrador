@@ -53,8 +53,9 @@ else
   ARGS="$*"
   DESCRIPCION="/$SKILL $ARGS"
   ETIQUETA="$SKILL-$(printf '%s' "$ARGS" | tr -c 'A-Za-z0-9_-' '_' | cut -c1-40 | sed 's/_*$//')"
-  OPCIONES=(--command "$SKILL")
-  MENSAJE=("$ARGS")
+  # opencode v2 no acepta --command: el skill se invoca como mensaje con slash.
+  OPCIONES=()
+  MENSAJE=("/$SKILL $ARGS")
 fi
 
 # Nombre del registro: registro/NNN-etiqueta.*
