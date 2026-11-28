@@ -41,7 +41,11 @@ Esta convención reemplaza, en este proyecto, el hard gate en inglés del skill 
 
 ## Convenciones del código
 
-- Un paquete por caso de uso bajo `edu.unam.talleres` (p. ej. `inicio`).
+- Paquetes por capa bajo `edu.unam.talleres` (ADR-005): `controller`, `service`,
+  `model`, `repository` y `dto`. Las entidades y las excepciones de dominio van en
+  `model`; los repositorios en `repository`; los servicios en `service`; los
+  formularios y opciones en `dto`; los controladores en `controller`.
+  `TalleresApplication` queda en el paquete raíz.
 - Entidades JPA alineadas con Flyway (`snake_case`, secuencias, `allocationSize=1`); `ddl-auto=validate`; sin Lombok; reglas marcadas `// UC-XXX BR-YYY` en entidad o servicio, nunca en controlador ni plantilla.
 - Migraciones en `src/main/resources/db/migration` (`VNNN__descripcion_snake.sql`), una tabla por archivo; nunca editar una migración aplicada.
 - Esquema verificado contra H2 2.x: defaults de secuencia con `NEXT VALUE FOR`.
