@@ -1,8 +1,9 @@
-package edu.unam.talleres.consultar;
+package edu.unam.talleres.controlador;
 
+import edu.unam.talleres.dto.ConsultaFormulario;
+import edu.unam.talleres.servicio.ConsultaService;
+import edu.unam.talleres.servicio.ConsultaService.ConsultaResultado;
 import java.util.List;
-
-import edu.unam.talleres.consultar.ConsultaService.ConsultaResultado;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

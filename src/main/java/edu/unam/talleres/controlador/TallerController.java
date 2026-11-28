@@ -1,5 +1,9 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.controlador;
 
+import edu.unam.talleres.dto.FormularioAltaTaller;
+import edu.unam.talleres.modelo.Taller;
+import edu.unam.talleres.modelo.TallerException;
+import edu.unam.talleres.servicio.TallerService;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;

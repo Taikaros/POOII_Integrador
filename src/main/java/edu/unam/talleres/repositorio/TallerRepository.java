@@ -1,5 +1,6 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.repositorio;
 
+import edu.unam.talleres.modelo.Taller;
 import java.util.List;
 import java.util.Optional;
 

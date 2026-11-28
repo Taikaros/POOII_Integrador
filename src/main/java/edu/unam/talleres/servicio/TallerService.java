@@ -1,5 +1,7 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.servicio;
 
+import edu.unam.talleres.modelo.Taller;
+import edu.unam.talleres.repositorio.TallerRepository;
 import java.time.LocalDate;
 
 import org.springframework.stereotype.Service;
