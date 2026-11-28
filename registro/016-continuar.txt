@@ -1,0 +1,26 @@
+Comando: continuar ses_de03dd975ffeJcZEt4bGAP24pd: Seguí y terminá: escribí src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java con Playwright contra el servidor Spring Boot en puerto aleatorio, cubriendo flujo principal y alternativos de docs/use_cases/UC-004*.md. Corré ./mvnw verify hasta que pase. No busques más plantillas ni sigas explorando: ya sabés que las vistas están en src/main/jte. No edites registro/.
+Modelo: google/gemini-3.6-flash
+Inicio: 2026-11-27 22:30:11
+Fin: 2026-11-27 22:31:17  código de salida: 0
+
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[write]  -> completed
+[shell] ./mvnw verify -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] ./mvnw verify -> completed
+[shell] git status -> completed
+Se ha implementado la prueba de integración con Playwright en `src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java` probando el servidor Spring Boot en puerto aleatorio (`webEnvironment = RANDOM_PORT`).
+
+### Cobertura de la prueba
+- **Flujo Principal y Reglas de Negocio (BR-001, BR-002):** Verifica la consulta de inscriptos vigentes por taller, confirmando la presencia del nombre y documento de cada inscripto activo, así como la exclusión de inscriptos pertenecientes a otros talleres o inscripciones en estado cancelado.
+- **Flujo Alternativo A1 (Taller sin inscriptos vigentes):** Verifica que al seleccionar un taller que no tiene inscripciones activas se muestre el mensaje indicando que no cuenta con inscriptos vigentes.
+- **Flujo Alternativo A2 (El bedel abandona la consulta):** Verifica que al navegar hacia la página de inicio se descarte la consulta sin alterar el estado de la base de datos.
+
+La suite completa `./mvnw verify` pasó exitosamente.
+
+Siguiente: `/coverage-check UC-004`
+
+Sesión: ses_de03dd975ffeJcZEt4bGAP24pd
