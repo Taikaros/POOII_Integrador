@@ -106,8 +106,8 @@ class UC002InscribirUnParticipanteIT {
     @Test
     @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
     void sinTallerMuestraElMensajeYNoInscribe() {
-        talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
-
+        // Sin talleres cargados el <select> queda vacío: no hay opción
+        // preseleccionada y el formulario envía un tallerId vacío.
         abrirLaInscripcion();
         completar("Ana Pérez", "30111222");
         confirmarLaInscripcion();
