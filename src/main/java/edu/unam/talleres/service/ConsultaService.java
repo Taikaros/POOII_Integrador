@@ -1,6 +1,7 @@
 package edu.unam.talleres.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.unam.talleres.dto.ConsultaResultado;
 import edu.unam.talleres.dto.InscriptoOpcion;
@@ -31,14 +32,14 @@ public class ConsultaService {
     }
 
     @Transactional(readOnly = true)
-    public ConsultaResultado consulta(Long tallerId) {
+    public Optional<ConsultaResultado> consulta(Long tallerId) {
+        // ADR-006: la ausencia del taller se expresa en la firma, con un Optional.
         return talleres.findById(tallerId).map(taller -> new ConsultaResultado(taller.getNombre(),
                 // UC-004 BR-001: la consulta muestra únicamente las inscripciones en estado vigente.
                 inscripciones.findByTallerAndEstadoOrderByIdAsc(taller, Inscripcion.VIGENTE).stream()
                         // UC-004 BR-002: de cada inscripto se muestran el nombre y el documento.
                         .map(inscripcion -> new InscriptoOpcion(inscripcion.getNombre(),
                                 inscripcion.getDocumento()))
-                        .toList()))
-                .orElse(null);
+                        .toList()));
     }
 }
