@@ -116,7 +116,7 @@ El id de la regla va con el del caso. Si el caso cita una regla de otro, se cons
 
 ## Backend
 
-Un paquete por caso de uso, dentro del paquete raíz del proyecto.
+Paquetes por capa dentro del paquete raíz del proyecto: `controlador`, `servicio`, `modelo`, `repositorio` y `dto` (según `docs/adr/ADR-005.md`).
 
 1. `@Entity` alineada con la tabla de Flyway. Campos en `camelCase`. Hibernate
    traduce a `snake_case`. Constructores y accessors explícitos. Sin Lombok.
