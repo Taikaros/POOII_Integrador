@@ -1,0 +1,40 @@
+name: Specs AIUP — Lint y Trazabilidad de docs/
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'docs/**'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spec-lint:
+    name: Validar especificaciones AIUP (spec_lint.py)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Ejecutar spec_lint.py sobre docs/
+        run: python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs
+
+      - name: Generar matriz de trazabilidad en el resumen
+        if: always()
+        run: |
+          {
+            echo "### Matriz de Trazabilidad AIUP (\`docs/\`)"
+            python3 .opencode/skills/spec-review/scripts/spec_lint.py --trace --docs docs
+          } >> "$GITHUB_STEP_SUMMARY"

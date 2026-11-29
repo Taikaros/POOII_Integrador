@@ -1,0 +1,66 @@
+name: CI — Build, Tests y Cobertura
+
+on:
+  push:
+    branches: [main, develop, 'release/**']
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    name: Maven Verify (Unit, MockMvc, ArchUnit, Playwright & JaCoCo)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21 (Temurin) y caché de Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Caché de navegadores Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+
+      - name: Ejecutar ./mvnw clean verify
+        run: ./mvnw -B clean verify
+
+      - name: Comentar cobertura JaCoCo en Pull Request
+        if: github.event_name == 'pull_request'
+        id: jacoco
+        uses: madrapps/jacoco-report@v1.7.1
+        with:
+          paths: ${{ github.workspace }}/target/site/jacoco-merged/jacoco.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          title: Reporte de Cobertura JaCoCo (Unit + Playwright)
+          update-comment: true
+
+      - name: Publicar reporte de cobertura JaCoCo (unificado)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: target/site/jacoco-merged/
+          if-no-files-found: ignore
+
+      - name: Publicar reportes de pruebas en caso de fallo
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+          if-no-files-found: ignore
