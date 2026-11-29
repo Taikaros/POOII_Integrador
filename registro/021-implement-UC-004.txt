@@ -1,0 +1,60 @@
+Comando: /implement UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-29 05:28:05
+Fin: 2026-11-29 05:29:28  código de salida: 0
+
+I'll start by reading the use case specification and project conventions before implementing.
+
+[read]  -> error
+[glob] docs/**/*.md -> completed
+[skill]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && find src -type f | sort && echo "---ADR---" && for f in docs/adr/*.md; do echo "=== $f"; cat "$f"; done -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && for f in src/main/java/edu/unam/talleres/controller/ConsultaController.java src/main/java/edu/unam/talleres/service/ConsultaService.java src/main/java/edu/unam/talleres/dto/ConsultaFormulario.java src/main/java/edu/unam/talleres/dto/ConsultaResultado.java src/main/java/edu/unam/talleres/dto/InscriptoOpcion.java src/main/java/edu/unam/talleres/dto/TallerOpcion.java src/main/jte/consultar/inscriptos.jte src/main/java/edu/unam/talleres/model/Inscripcion.java src/main/java/edu/unam/talleres/model/EstadoInscripcion.java src/main/java/edu/unam/talleres/repository/InscripcionRepository.java src/main/java/edu/unam/talleres/repository/TallerRepository.java; do echo "=== $f"; cat -n "$f"; done -> completed
+[read]  -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && cat -n src/main/jte/layout/marco.jte && cat -n src/main/resources/application.properties && grep -n -A25 "jte-maven-plugin" pom.xml -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && ls -1 | head -20 && ./mvnw -q -o compile 2>&1 | tail -30 -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && git status --short && git branch --show-current && ./mvnw -q -o test -Dtest='UC004*' 2>&1 | tail -25 -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && cat -n ejecutar.sh && echo "=== registro file" && cat registro/021-implement-UC-004.txt && echo "=== registro listing" && ls registro | tail -8 -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && grep -h "tests=" target/surefire-reports/TEST-edu.unam.talleres.UC004*.xml 2>/dev/null | head -4; grep -l "<failure\|<error" target/surefire-reports/TEST-edu.unam.talleres.UC004*.xml 2>/dev/null || echo "UC-004: sin fallos" -> completed
+## UC-004 — Consultar inscriptos
+
+**Estado de la especificación:** `Approved` → se implementa.
+
+**Resultado:** la implementación ya existía y **reconcilia sin cambios** con la especificación y las ADR. No se crearon archivos duplicados ni se tocó `docs/`.
+
+### Verificación contra la especificación
+
+| Elemento | Implementación | Estado |
+|---|---|---|
+| Paso 1–2: mostrar talleres | `GET /talleres` → `ConsultaService.talleres()` (`findAllByOrderByIdAsc`) | ✅ |
+| Paso 3: elegir taller | `<select name="tallerId">` en `consultar/inscriptos.jte` | ✅ |
+| Paso 4: nombre y documento | `InscriptoOpcion(nombre, documento)` y tabla JTE | ✅ |
+| A1: taller sin vigentes | Mensaje en español «El taller no tiene inscriptos vigentes.» | ✅ |
+| A2: abandonar consulta | `GET /talleres` sin `tallerId` no persiste nada | ✅ |
+| BR-001: solo vigentes | Marcada en `ConsultaService.consulta`, filtra por `Inscripcion.VIGENTE` | ✅ |
+| BR-002: datos mostrados | Marcada en `ConsultaService.consulta` | ✅ |
+
+### ADR aplicadas
+
+- **ADR-004:** ruta `/talleres`, `activo = "consultar"` y cuerpo dentro de `layout/marco.jte`.
+- **ADR-005:** capas `controller` / `service` / `dto` / `model` / `repository`, sin ciclos.
+- **ADR-006:** `ConsultaService.consulta(Long)` devuelve `Optional<ConsultaResultado>`; el controlador resuelve la ausencia redirigiendo a `/talleres`.
+- **ADR-007:** la consulta usa `EstadoInscripcion` vía `Inscripcion.VIGENTE`.
+
+### Requisitos enlazados
+
+FR-004, NFR-001, NFR-002, C-001, C-002, C-003 y C-004 resuelven en `docs/requirements.md`. Sin huecos: el caso no tiene reglas con más de una lectura ni pasos ambiguos.
+
+### Evidencia
+
+- `./mvnw -q -o compile` → OK.
+- `./mvnw -q -o test -Dtest='UC004*'` → `UC004ConsultarInscriptosTest` 5/5 y `UC004ConsultarInscriptosIT` 3/3, **0 fallos, 0 errores**.
+
+**Siguiente:** `/spring-boot-test UC-004`
+
+Sesión: ses_dd994d981ffenNwBAyMMc53wQb
