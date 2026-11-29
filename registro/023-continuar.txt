@@ -1,0 +1,35 @@
+Comando: continuar ses_dd98603d6fferisKn53h1ZUSv6: Modificá únicamente src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java: en el método limpiar() borrá primero las inscripciones (inscripciones.deleteAll(), inyectando InscripcionRepository igual que en los otros IT) y después los talleres con el prefijo PREFIJO. Es para cumplir el enunciado: cada clase de prueba limpia borrando primero inscripciones y después talleres. No cambies ninguna prueba, aserción ni comportamiento. Corré ./mvnw verify completo y confirmá que pasa todo junto.
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-29 05:46:28
+Fin: 2026-11-29 05:47:51  código de salida: 0
+
+[read]  -> completed
+[read]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] git diff -- src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java -> completed
+[shell] ./mvnw -B verify -> completed
+[shell] git status --short -> completed
+Listo. Único archivo modificado: `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java`.
+
+Cambios:
+- Agregué el import `edu.unam.talleres.repository.InscripcionRepository`.
+- Inyecté `@Autowired private InscripcionRepository inscripciones;`, igual que en `UC002InscribirUnParticipanteIT`.
+- En `limpiar()` ahora se ejecuta primero `inscripciones.deleteAll()` y después el borrado de talleres con `PREFIJO`.
+
+No toqué pruebas, aserciones ni comportamiento.
+
+Verificación completa:
+
+```
+./mvnw -B verify
+```
+
+Resultado: **BUILD SUCCESS**
+- Surefire: 70 pruebas, 0 fallos, 0 errores.
+- Failsafe (Playwright): 15 pruebas, 0 fallos, 0 errores — incluye `UC001DarDeAltaUnTallerIT` (3), `UC002` (7), `UC003` (2) y `UC004` (3).
+
+Siguiente: /coverage-check UC-001
+
+Sesión: ses_dd98603d6fferisKn53h1ZUSv6
