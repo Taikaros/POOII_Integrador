@@ -1,0 +1,49 @@
+name: Auditoría — Integridad de registro/ y migraciones Flyway
+
+on:
+  pull_request:
+    branches: [main, develop, 'release/**']
+
+permissions:
+  contents: read
+
+jobs:
+  audit-guard:
+    name: Verificar inmutabilidad de registro/ y migraciones Flyway
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout con historial completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verificar que registro/ no tenga archivos modificados ni borrados
+        run: |
+          BASE_REF="origin/${{ github.base_ref }}"
+          VIOLATIONS=$(git diff --name-status --diff-filter=MDR "$BASE_REF...HEAD" -- registro/ || true)
+          if [ -n "$VIOLATIONS" ]; then
+            echo "::error::Se modificaron, renombraron o eliminaron archivos existentes en registro/. Solo se permite agregar nuevas corridas."
+            echo "$VIOLATIONS"
+            exit 1
+          fi
+          echo "OK: registro/ intacto (solo altas o sin cambios)."
+
+      - name: Verificar que no se editen migraciones Flyway ya aplicadas
+        run: |
+          BASE_REF="origin/${{ github.base_ref }}"
+          VIOLATIONS=$(git diff --name-status --diff-filter=MDR "$BASE_REF...HEAD" -- src/main/resources/db/migration/ || true)
+          if [ -n "$VIOLATIONS" ]; then
+            echo "::error::Se modificaron, renombraron o eliminaron migraciones Flyway existentes. Cada cambio de esquema requiere una nueva migración VNNN__*.sql."
+            echo "$VIOLATIONS"
+            exit 1
+          fi
+          echo "OK: migraciones Flyway existentes intactas."
+
+      - name: Resumen de auditoría
+        run: |
+          {
+            echo "### Verificación de Auditoría"
+            echo "- \`registro/\`: sin modificaciones ni borrados de corridas previas."
+            echo "- \`src/main/resources/db/migration/\`: sin alteraciones en migraciones aplicadas."
+          } >> "$GITHUB_STEP_SUMMARY"

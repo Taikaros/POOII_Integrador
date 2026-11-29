@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main, develop]
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   verify:
     name: Maven Verify (Unit, MockMvc, ArchUnit, Playwright & JaCoCo)
@@ -32,6 +36,16 @@ jobs:
 
       - name: Ejecutar ./mvnw clean verify
         run: ./mvnw -B clean verify
+
+      - name: Comentar cobertura JaCoCo en Pull Request
+        if: github.event_name == 'pull_request'
+        id: jacoco
+        uses: madrapps/jacoco-report@v1.7.1
+        with:
+          paths: ${{ github.workspace }}/target/site/jacoco-merged/jacoco.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          title: Reporte de Cobertura JaCoCo (Unit + Playwright)
+          update-comment: true
 
       - name: Publicar reporte de cobertura JaCoCo (unificado)
         if: always()
