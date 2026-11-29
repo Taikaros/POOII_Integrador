@@ -65,7 +65,7 @@ class UC002InscribirUnParticipanteTest {
         assertThat(fila.get("nombre")).isEqualTo("Ana Pérez");
         assertThat(fila.get("documento")).isEqualTo("30111222");
         // UC-002 BR-004: la inscripción nace vigente.
-        assertThat(fila.get("estado")).isEqualTo(Inscripcion.VIGENTE);
+        assertThat(fila.get("estado")).isEqualTo(Inscripcion.VIGENTE.name());
     }
 
     @Test

@@ -99,7 +99,7 @@ class UC003CancelarUnaInscripcionIT {
         assertEquals("30111222", guardadas.getFirst().getDocumento());
         
         Map<String, Object> fila = jdbc.queryForMap("select estado from inscripcion");
-        assertEquals(Inscripcion.CANCELADA, fila.get("estado"));
+        assertEquals(Inscripcion.CANCELADA.name(), fila.get("estado"));
     }
 
     @Test
@@ -115,7 +115,7 @@ class UC003CancelarUnaInscripcionIT {
                 new Page.GetByRoleOptions().setName("Inscripción a talleres"))).isVisible();
 
         Map<String, Object> fila = jdbc.queryForMap("select estado from inscripcion");
-        assertEquals(Inscripcion.VIGENTE, fila.get("estado"));
+        assertEquals(Inscripcion.VIGENTE.name(), fila.get("estado"));
     }
 
     private void abrirLaCancelacion() {
