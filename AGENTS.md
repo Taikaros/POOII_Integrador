@@ -49,3 +49,13 @@ Esta convención reemplaza, en este proyecto, el hard gate en inglés del skill 
 - Entidades JPA alineadas con Flyway (`snake_case`, secuencias, `allocationSize=1`); `ddl-auto=validate`; sin Lombok; reglas marcadas `// UC-XXX BR-YYY` en entidad o servicio, nunca en controlador ni plantilla.
 - Migraciones en `src/main/resources/db/migration` (`VNNN__descripcion_snake.sql`), una tabla por archivo; nunca editar una migración aplicada.
 - Esquema verificado contra H2 2.x: defaults de secuencia con `NEXT VALUE FOR`.
+
+## Flujo Git, ramas y Pull Requests (obligatorio para el agente)
+
+El equipo trabaja con el GitFlow y las GitHub Actions documentados en `CONTRIBUTING.md`. Antes de commitear, pushear o abrir un Pull Request, el agente **debe verificar y avisar al usuario**:
+
+- **No commitear ni trabajar directo en `main`:** partir siempre desde `develop` actualizado creando una rama corta según la tarea (`feat/*`, `docs/*`, `test/*`, `ui/*`, `fix/*`, `release/*`).
+- **Destinos de PR:** las ramas de tarea abren PR hacia `develop`; solo `release/*` (o el cierre de un hito completo) promueve cambios hacia `main`.
+- **Auditoría de `registro/` y Flyway:** nunca modificar, renombrar ni borrar archivos existentes en `registro/` ni migraciones Flyway ya aplicadas (el workflow `.github/workflows/audit-guard.yml` bloqueará el PR).
+- **Skills AIUP con `ejecutar.sh`:** si el cambio involucra `/implement`, `/spring-boot-test`, `/playwright-test`, `/use-case-spec`, `/entity-model` o `/requirements`, primero commitear `docs/` por separado, sincronizar con `develop` (`git rebase origin/develop`) para evitar choques de numeración en `registro/`, y ejecutar `./ejecutar.sh <skill> <args>`.
+- **Checks automáticos en PR:** recordar que al abrir el PR correrán `ci.yml` (`./mvnw clean verify` + reporte JaCoCo), `audit-guard.yml` y `spec-lint.yml` (si se modificó `docs/**`).
