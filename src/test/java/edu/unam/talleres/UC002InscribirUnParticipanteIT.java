@@ -100,7 +100,7 @@ class UC002InscribirUnParticipanteIT {
         assertEquals("Ana Pérez", guardadas.getFirst().getNombre());
         assertEquals("30111222", guardadas.getFirst().getDocumento());
         Map<String, Object> fila = jdbc.queryForMap("select estado from inscripcion");
-        assertEquals(Inscripcion.VIGENTE, fila.get("estado"));
+        assertEquals(Inscripcion.VIGENTE.name(), fila.get("estado"));
     }
 
     @Test

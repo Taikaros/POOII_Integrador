@@ -86,7 +86,7 @@ class UC003CancelarUnaInscripcionTest {
                 .andExpect(redirectedUrl("/inscripciones/cancelar"))
                 .andExpect(flash().attribute("mensaje", "Inscripción cancelada."));
 
-        assertThat(estado(inscripcion)).isEqualTo(Inscripcion.CANCELADA);
+        assertThat(estado(inscripcion)).isEqualTo(Inscripcion.CANCELADA.name());
         assertThat(vigentes(taller)).isZero();
 
         MvcResult resultado = mvc.perform(get("/inscripciones/cancelar")
@@ -116,7 +116,7 @@ class UC003CancelarUnaInscripcionTest {
                 "select nombre, documento, estado from inscripcion where id = ?", inscripcion.getId());
         assertThat(fila.get("nombre")).isEqualTo("Ana Pérez");
         assertThat(fila.get("documento")).isEqualTo("30111222");
-        assertThat(fila.get("estado")).isEqualTo(Inscripcion.CANCELADA);
+        assertThat(fila.get("estado")).isEqualTo(Inscripcion.CANCELADA.name());
     }
 
     @Test
@@ -157,7 +157,7 @@ class UC003CancelarUnaInscripcionTest {
                         new FormularioCancelacion(List.of(), cancelada.getId().toString(),
                                 "La inscripción ya no está vigente.", null)));
 
-        assertThat(estado(cancelada)).isEqualTo(Inscripcion.CANCELADA);
+        assertThat(estado(cancelada)).isEqualTo(Inscripcion.CANCELADA.name());
         assertThat(vigentes(taller)).isZero();
     }
 
@@ -178,7 +178,7 @@ class UC003CancelarUnaInscripcionTest {
                                         "Ana Pérez", "30111222")),
                                 inscripcionId, "La inscripción ya no está vigente.", null)));
 
-        assertThat(estado(vigente)).isEqualTo(Inscripcion.VIGENTE);
+        assertThat(estado(vigente)).isEqualTo(Inscripcion.VIGENTE.name());
         assertThat(vigentes(taller)).isEqualTo(1);
     }
 
@@ -197,7 +197,7 @@ class UC003CancelarUnaInscripcionTest {
         assertThat(formulario.inscripcionId()).isEmpty();
         assertThat(formulario.error()).isNull();
         assertThat(formulario.mensaje()).isNull();
-        assertThat(estado(inscripcion)).isEqualTo(Inscripcion.VIGENTE);
+        assertThat(estado(inscripcion)).isEqualTo(Inscripcion.VIGENTE.name());
         assertThat(vigentes(taller)).isEqualTo(1);
     }
 
