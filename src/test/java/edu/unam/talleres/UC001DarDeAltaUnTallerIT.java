@@ -15,6 +15,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.model.Taller;
+import edu.unam.talleres.repository.InscripcionRepository;
 import edu.unam.talleres.repository.TallerRepository;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -42,6 +43,9 @@ class UC001DarDeAltaUnTallerIT {
 
     @Autowired
     private TallerRepository talleres;
+
+    @Autowired
+    private InscripcionRepository inscripciones;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -160,6 +164,7 @@ class UC001DarDeAltaUnTallerIT {
     }
 
     private void limpiar() {
+        inscripciones.deleteAll();
         talleres.deleteAll(talleres.findAll().stream()
                 .filter(taller -> taller.getNombre().startsWith(PREFIJO))
                 .toList());

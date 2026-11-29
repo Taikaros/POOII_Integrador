@@ -1,0 +1,49 @@
+Comando: /playwright-test UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-29 05:44:18
+Fin: 2026-11-29 05:46:22  código de salida: 0
+
+[skill]  -> completed
+[glob] src/test/java/**/*IT.java -> completed
+[glob] docs/use_cases/UC-001-*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] find src/main -type f | sort -> completed
+[shell] find src/test -type f | sort; ls docs; ls docs/test_cases 2>/dev/null -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ls docs/adr; cat src/main/resources/application.properties; ls src/test/resources 2>/dev/null && cat src/test/resources/*.properties 2>/dev/null -> completed
+[shell] for f in docs/adr/*.md; do echo "=== $f"; sed -n '1,25p' "$f"; done -> completed
+[shell] grep -n "PREFIJO\|deleteAll\|count()\|findAll()" src/test/java/edu/unam/talleres/UC00*IT.java -> completed
+[shell] grep -n "failsafe\|surefire\|playwright\|<plugin>" -A6 pom.xml | head -80 -> completed
+[shell] git branch --show-current; git status --short; java -version 2>&1 | head -2 -> completed
+[read]  -> completed
+[shell] ls registro | tail -20 -> completed
+[shell] cat registro/014-playwright-test-UC-004.txt; echo "----"; cat registro/013-playwright-test-UC-003.txt; echo "----"; sed -n '1,120p' ejecutar.sh 2>/dev/null -> completed
+[shell] ./mvnw -B verify -Dit.test=UC001DarDeAltaUnTallerIT -Dtest=UC001DarDeAltaUnTallerTest -Dsurefire.failIfNoSpecifiedTests=false -> completed
+[shell] git status --short; git diff --stat -> completed
+Revisé `docs/use_cases/UC-001-dar-de-alta-un-taller.md` y la clase existente `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java` contra el código y las plantillas actuales (`TallerController`, `alta/formulario.jte`, `marco.jte`). La prueba ya estaba alineada con la especificación, así que no hizo falta modificarla:
+
+- **Flujo principal:** alta desde el menú, formulario con nombre/fecha/cupo, confirmación y taller persistido.
+- **A1 (datos inválidos):** mensaje en español, conserva los tres campos y no crea el taller.
+- **A2 (abandono):** al volver al alta los campos están vacíos y no se persistió nada.
+- **BR-003:** el taller creado aparece disponible para inscribir.
+
+Verificación ejecutada:
+
+```
+./mvnw -B verify -Dit.test=UC001DarDeAltaUnTallerIT -Dtest=UC001DarDeAltaUnTallerTest
+```
+
+Resultado: **BUILD SUCCESS** — 10 pruebas unitarias y 3 de integración Playwright, 0 fallos. No hubo cambios en el proyecto (solo el registro de la corrida que genera `ejecutar.sh`).
+
+Siguiente: /coverage-check UC-001
+
+Sesión: ses_dd98603d6fferisKn53h1ZUSv6
