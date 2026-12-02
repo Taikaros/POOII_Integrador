@@ -105,6 +105,6 @@ class UC003CancelarUnaInscripcionCambioDeTallerTest {
                                 inscripcionId.toString(), "La inscripción ya no está vigente.", null)));
 
         assertThat(jdbc.queryForObject("select estado from inscripcion where id = ?", String.class,
-                inscripcionId)).isEqualTo(Inscripcion.VIGENTE);
+                inscripcionId)).isEqualTo(Inscripcion.VIGENTE.name());
     }
 }

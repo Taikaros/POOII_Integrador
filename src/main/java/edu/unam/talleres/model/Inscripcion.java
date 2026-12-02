@@ -2,6 +2,8 @@ package edu.unam.talleres.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,9 +15,10 @@ import jakarta.persistence.SequenceGenerator;
 @Entity
 public class Inscripcion {
 
-    public static final String VIGENTE = "VIGENTE";
+    // ADR-007: los nombres de negocio quedan como alias del enum.
+    public static final EstadoInscripcion VIGENTE = EstadoInscripcion.VIGENTE;
 
-    public static final String CANCELADA = "CANCELADA";
+    public static final EstadoInscripcion CANCELADA = EstadoInscripcion.CANCELADA;
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "inscripcion_seq")
@@ -32,8 +35,9 @@ public class Inscripcion {
     @Column(length = 9, nullable = false)
     private String documento;
 
+    @Enumerated(EnumType.STRING)
     @Column(length = 20, nullable = false)
-    private String estado;
+    private EstadoInscripcion estado;
 
     protected Inscripcion() {
     }
