@@ -1,11 +1,12 @@
 # Guía de GitFlow, Pull Requests y GitHub Actions
 
 > **Nota para Agentes de IA (OpenCode, Antigravity CLI, Copilot, Claude, etc.):**
-> Si un integrante del equipo te pide hacer cambios, commitear o abrir un Pull Request en este repositorio, **debés verificar y avisarle**:
-> 1. En qué rama está parado (nunca commitear directo en `main`; trabajar en ramas cortas desde `develop`).
-> 2. Qué prefijo de rama corresponde (`feat/*`, `docs/*`, `test/*`, `ui/*`, `fix/*`, `release/*`).
-> 3. Si el cambio usa un skill AIUP (`/implement`, `/spring-boot-test`, `/playwright-test`, `/use-case-spec`, `/entity-model`, `/requirements`), recordar commitear `docs/` primero, sincronizar con `develop` (`git rebase develop`) y ejecutar `./ejecutar.sh <skill> <args>` para conservar la auditoría en `registro/`.
-> 4. Antes de mandar el PR, recordar que GitHub Actions ejecutará automáticamente **CI (`./mvnw clean verify` + JaCoCo)**, **Auditoría (`registro/` y Flyway)** y **Spec Lint (`docs/`)** si corresponde.
+> Si un integrante del equipo te pide hacer cambios, commitear, **hacer `push`** o abrir un Pull Request en este repositorio, **debés verificar y cumplir obligatoriamente**:
+> 1. **Issue obligatorio antes de cualquier `push` o PR:** **NUNCA hagas `git push` ni abras un PR sin un Issue asociado en GitHub.** Antes de pushear una rama de trabajo, verificá si ya existe un Issue para la tarea; si no existe, **crealo primero** con `gh issue create --title "..." --label "..."` usando los labels de la sección 6. Referenciá el Issue en el PR (`Closes #N`, `Fixes #N` o `Refs #N`) y asigná al PR los mismos labels del Issue.
+> 2. **Rama correcta:** Nunca commitear ni pushear directo en `main`; trabajar siempre en ramas cortas desde `develop`.
+> 3. **Prefijo de rama:** Elegir el prefijo correcto (`feat/*`, `docs/*`, `test/*`, `ui/*`, `fix/*`, `release/*`).
+> 4. **Skills AIUP y `registro/`:** Si el cambio usa un skill AIUP (`/implement`, `/spring-boot-test`, `/playwright-test`, `/use-case-spec`, `/entity-model`, `/requirements`), recordar commitear `docs/` primero, sincronizar con `develop` (`git rebase origin/develop`) y ejecutar `./ejecutar.sh <skill> <args>` para conservar la auditoría en `registro/`.
+> 5. **Checks automáticos:** Antes de mandar el PR, recordar que GitHub Actions ejecutará automáticamente **CI (`./mvnw clean verify` + JaCoCo)**, **Auditoría (`registro/`, Flyway e Issue enlazado)** y **Spec Lint (`docs/`)** si corresponde.
 
 ---
 
@@ -105,15 +106,79 @@ Cada `push` o **Pull Request** hacia `develop` o `main` dispara automáticamente
 | Workflow | Archivo | Cuándo corre | Qué valida |
 |---|---|---|---|
 | **CI — Build, Tests y Cobertura** | `.github/workflows/ci.yml` | Push y PR a `main`, `develop`, `release/**` | Ejecuta `./mvnw -B clean verify` (Java 21, Surefire, ArchUnit, Playwright), comenta el **% de cobertura JaCoCo** en el PR y guarda el reporte unificado como artifact. |
-| **Auditoría — `registro/` y Flyway** | `.github/workflows/audit-guard.yml` | PR a `main`, `develop`, `release/**` | **Falla el PR** si detecta archivos modificados, renombrados o borrados en `registro/` o en `src/main/resources/db/migration/`. |
+| **Auditoría — `registro/`, Flyway e Issue** | `.github/workflows/audit-guard.yml` | PR a `main`, `develop`, `release/**` | **Falla el PR** si detecta archivos modificados, renombrados o borrados en `registro/` o en `src/main/resources/db/migration/`, o si el PR no referencia un Issue (`Closes #N` / `Refs #N`). |
 | **Specs AIUP — Lint y Trazabilidad** | `.github/workflows/spec-lint.yml` | Push y PR que modifiquen `docs/**` | Ejecuta `.opencode/skills/spec-review/scripts/spec_lint.py --docs docs` y publica la matriz de trazabilidad `FR → UC → BR` en el resumen del job. |
 | **Release por Tag** | `.github/workflows/release.yml` | Push de tags `v*` | Valida specs, corre `./mvnw clean verify`, comprime el reporte JaCoCo y publica una **GitHub Release** con el `.jar` y la cobertura. |
 
 ---
 
-## 5. Checklist rápido para abrir un Pull Request
+## 5. Regla obligatoria: Issue previo a cada `push` y Pull Request
+
+Todo cambio que se quiera subir (`git push`) o integrar mediante Pull Request **debe tener un Issue creado previamente en GitHub**:
+
+1. **Antes de pushear**, verificá si la tarea ya tiene un Issue abierto (`gh issue list`).
+2. Si no existe, **crealo primero** con al menos **1 label de tipo** y **1 label de semana/parte**:
+   ```bash
+   gh issue create \
+     --title "feat(uc-002): descripción breve de la tarea" \
+     --label "feat,semana-2,parte-3,prioridad: alta" \
+     --body "## Objetivo\n...\n\n## Criterios de aceptación\n- [ ] ..."
+   ```
+3. **Referenciá el Issue** al abrir el PR en la descripción (usando `Closes #N`, `Fixes #N` o `Refs #N`) y colocá los mismos labels en el PR:
+   ```bash
+   gh pr create --base develop --head feat/mi-tarea \
+     --title "feat: descripción breve" \
+     --label "feat,semana-2,parte-3" \
+     --body "Closes #N\n\n## Resumen\n..."
+   ```
+4. El workflow `.github/workflows/audit-guard.yml` **bloquea automáticamente** cualquier PR de rama de trabajo que no contenga una referencia a Issue (`#N`).
+
+---
+
+## 6. Catálogo oficial de Labels (Issues y PRs), Git Tags y Topics
+
+### Labels de GitHub (obligatorios en Issues y Pull Requests)
+
+Cada Issue y PR debe llevar al menos **1 label de Tipo** + **1 label de Planificación** (y opcionalmente Dominio AIUP y Prioridad):
+
+| Categoría | Label | Cuándo usarlo |
+|---|---|---|
+| **Tipo** | `feat` | Nueva funcionalidad, ADR implementada o extensión |
+| **Tipo** | `fix` | Corrección de bug o prueba rota |
+| **Tipo** | `docs` | Documentación, ADRs, specs AIUP, `README.md` o `CONTRIBUTING.md` |
+| **Tipo** | `test` | Pruebas unitarias, ArchUnit, MockMvc, Playwright o JaCoCo |
+| **Tipo** | `ui` | Estilos CSS, `marco.jte`, logo o mejoras visuales |
+| **Tipo** | `ci/cd` | Workflows de GitHub Actions, Maven o automatización |
+| **Tipo** | `refactor` | Refactorización sin cambio de comportamiento |
+| **Tipo** | `release` | Cierre de hito, tag o publicación de versión |
+| **Dominio AIUP** | `adr` | Decisión de arquitectura en `docs/adr/` |
+| **Dominio AIUP** | `aiup` | Corrida de skill AIUP con `registro/` y `docs/` |
+| **Dominio AIUP** | `flyway` | Migración de base de datos Flyway (`VNNN__*.sql`) |
+| **Planificación** | `semana-1` / `semana-2` | Semana del cronograma del Integrador |
+| **Planificación** | `parte-1` .. `parte-5` | Parte específica de `Integrador.pdf` |
+| **Prioridad / Estado** | `prioridad: alta` / `media` / `baja` | Urgencia de la tarea |
+| **Prioridad / Estado** | `bloqueado` | Esperando otro PR, ADR o definición |
+
+### Git Tags (versionado y GitHub Releases)
+
+Los tags anotados se crean únicamente sobre **`main`** al cerrar un hito y disparan `.github/workflows/release.yml`:
+- `v1.0-semana1` — Cierre Semana 1 (Partes 1 y 2 completas).
+- `v1.1-parte3` — Cierre Parte 3 (Optional, Enum y Concurrencia real).
+- `v1.2-parte4` — Cierre Parte 4 (Fecha límite de inscripción + `Clock` + `V003`).
+- `v2.0-entrega` — Entrega final completa (con extensión/es y auditoría final).
+
+### Repository Topics (tags del repositorio en GitHub)
+
+Topics configurados para clasificación del proyecto: `java`, `spring-boot`, `spring-data-jpa`, `jte`, `flyway`, `playwright`, `archunit`, `jacoco`, `aiup`, `poo2`, `unam`.
+
+---
+
+## 7. Checklist rápido para abrir un Pull Request
 
 ```bash
+# 0. Crear el Issue antes de pushear (obligatorio)
+gh issue create --title "feat: mi tarea" --label "feat,semana-2,parte-3"
+
 # 1. Partir siempre desde develop actualizado
 git checkout develop
 git pull --ff-only
@@ -122,12 +187,15 @@ git checkout -b feat/mi-tarea
 # 2. Trabajar (si corresponde skill AIUP: primero commit de docs/, luego ./ejecutar.sh)
 ./mvnw verify
 
-# 3. Subir tu rama
+# 3. Subir tu rama y abrir PR vinculando el Issue
 git push -u origin feat/mi-tarea
+gh pr create --base develop --head feat/mi-tarea --label "feat,semana-2,parte-3" --body "Closes #<N>"
 ```
 
 Antes de clickear **Merge pull request** en GitHub:
+- [ ] Existe un **Issue asociado** y está referenciado en el PR (`Closes #N` / `Refs #N`).
+- [ ] Tanto el Issue como el PR tienen los **labels correspondientes** (Tipo + Semana/Parte).
 - [ ] El PR apunta a **`develop`** (solo `release/*` o hitos cerrados apuntan a `main`).
-- [ ] Pasaron en verde **Maven Verify**, **Auditoría (`registro/` y Flyway)** y (si tocó `docs/`) **Spec Lint**.
+- [ ] Pasaron en verde **Maven Verify**, **Auditoría (`registro/`, Flyway e Issue)** y (si tocó `docs/`) **Spec Lint**.
 - [ ] Revisaste el comentario automático de **JaCoCo** y **SonarCloud**.
 - [ ] Una vez mergeado, borrar la rama temporal (`git branch -d feat/mi-tarea`).
