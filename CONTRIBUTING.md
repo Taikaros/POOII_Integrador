@@ -2,7 +2,7 @@
 
 > **Nota para Agentes de IA (OpenCode, Antigravity CLI, Copilot, Claude, etc.):**
 > Si un integrante del equipo te pide hacer cambios, commitear, **hacer `push`** o abrir un Pull Request en este repositorio, **debés verificar y cumplir obligatoriamente**:
-> 1. **Issue obligatorio antes de cualquier `push` o PR:** **NUNCA hagas `git push` ni abras un PR sin un Issue asociado en GitHub.** Antes de pushear una rama de trabajo, verificá si ya existe un Issue para la tarea; si no existe, **crealo primero** con `gh issue create --title "..." --label "..."` usando los labels de la sección 6. Referenciá el Issue en el PR (`Closes #N`, `Fixes #N` o `Refs #N`) y asigná al PR los mismos labels del Issue.
+> 1. **Issue obligatorio antes de cualquier `push` o PR (y cierre al mergear):** **NUNCA hagas `git push` ni abras un PR sin un Issue asociado en GitHub.** Antes de pushear una rama de trabajo, verificá si ya existe un Issue para la tarea; si no existe, **crealo primero** con `gh issue create --title "..." --label "..."` usando los labels de la sección 6. Referenciá el Issue en el PR con `Closes #N` (o `Fixes #N`) y asigná al PR los mismos labels del Issue. **Al finalizar/mergear el PR, el Issue asociado debe quedar cerrado** (el workflow `close-linked-issue.yml` lo cierra automáticamente incluso al mergear en `develop`; si el agente mergea manualmente, debe verificar que quedó cerrado o ejecutar `gh issue close N`).
 > 2. **Rama correcta:** Nunca commitear ni pushear directo en `main`; trabajar siempre en ramas cortas desde `develop`.
 > 3. **Prefijo de rama:** Elegir el prefijo correcto (`feat/*`, `docs/*`, `test/*`, `ui/*`, `fix/*`, `release/*`).
 > 4. **Skills AIUP y `registro/`:** Si el cambio usa un skill AIUP (`/implement`, `/spring-boot-test`, `/playwright-test`, `/use-case-spec`, `/entity-model`, `/requirements`), recordar commitear `docs/` primero, sincronizar con `develop` (`git rebase origin/develop`) y ejecutar `./ejecutar.sh <skill> <args>` para conservar la auditoría en `registro/`.
@@ -107,6 +107,7 @@ Cada `push` o **Pull Request** hacia `develop` o `main` dispara automáticamente
 |---|---|---|---|
 | **CI — Build, Tests y Cobertura** | `.github/workflows/ci.yml` | Push y PR a `main`, `develop`, `release/**` | Ejecuta `./mvnw -B clean verify` (Java 21, Surefire, ArchUnit, Playwright), comenta el **% de cobertura JaCoCo** en el PR y guarda el reporte unificado como artifact. |
 | **Auditoría — `registro/`, Flyway e Issue** | `.github/workflows/audit-guard.yml` | PR a `main`, `develop`, `release/**` | **Falla el PR** si detecta archivos modificados, renombrados o borrados en `registro/` o en `src/main/resources/db/migration/`, o si el PR no referencia un Issue (`Closes #N` / `Refs #N`). |
+| **Auto-cierre de Issue** | `.github/workflows/close-linked-issue.yml` | PR mergeado a `develop`, `main`, `release/**` | Cierra automáticamente cada Issue referenciado con `Closes #N`, `Fixes #N` o `Resolves #N` al mergear el PR (también en `develop`, donde GitHub no lo hace por defecto). |
 | **Specs AIUP — Lint y Trazabilidad** | `.github/workflows/spec-lint.yml` | Push y PR que modifiquen `docs/**` | Ejecuta `.opencode/skills/spec-review/scripts/spec_lint.py --docs docs` y publica la matriz de trazabilidad `FR → UC → BR` en el resumen del job. |
 | **Release por Tag** | `.github/workflows/release.yml` | Push de tags `v*` | Valida specs, corre `./mvnw clean verify`, comprime el reporte JaCoCo y publica una **GitHub Release** con el `.jar` y la cobertura. |
 
@@ -132,6 +133,7 @@ Todo cambio que se quiera subir (`git push`) o integrar mediante Pull Request **
      --body "Closes #N\n\n## Resumen\n..."
    ```
 4. El workflow `.github/workflows/audit-guard.yml` **bloquea automáticamente** cualquier PR de rama de trabajo que no contenga una referencia a Issue (`#N`).
+5. **Cierre obligatorio al terminar el PR:** Al mergear el PR en `develop` o `main`, `.github/workflows/close-linked-issue.yml` cierra automáticamente el Issue indicado con `Closes #N` / `Fixes #N` / `Resolves #N`. Si por algún motivo quedara abierto, cerrarlo explícitamente (`gh issue close <N>`).
 
 ---
 

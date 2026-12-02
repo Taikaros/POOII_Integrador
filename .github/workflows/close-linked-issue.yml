@@ -1,0 +1,43 @@
+name: Auto-cierre — Cerrar Issue al mergear PR
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [develop, main, 'release/**']
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  close-linked-issue:
+    name: Cerrar Issues vinculados al PR mergeado
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Cerrar Issues referenciados con Closes/Fixes/Resolves
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+          REPO: ${{ github.repository }}
+        run: |
+          TEXT="$PR_TITLE
+          $PR_BODY"
+          ISSUES=$(echo "$TEXT" | grep -oiE '(closes|fixes|resolves)[[:space:]]+#[0-9]+' | grep -oE '[0-9]+' | sort -u || true)
+          if [ -z "$ISSUES" ]; then
+            echo "No se encontraron directivas Closes/Fixes/Resolves #N en el PR #$PR_NUMBER."
+            exit 0
+          fi
+          for NUM in $ISSUES; do
+            STATE=$(gh issue view "$NUM" --repo "$REPO" --json state --jq '.state' 2>/dev/null || echo "NOT_FOUND")
+            if [ "$STATE" = "OPEN" ]; then
+              gh issue close "$NUM" --repo "$REPO" --comment "Cerrado automáticamente al mergear el PR #$PR_NUMBER en \`$BASE_REF\`."
+              echo "Issue #$NUM cerrado."
+            else
+              echo "Issue #$NUM ya está en estado: $STATE."
+            fi
+          done
