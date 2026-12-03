@@ -10,7 +10,7 @@ import edu.unam.talleres.model.Taller;
 import edu.unam.talleres.repository.InscripcionRepository;
 import edu.unam.talleres.repository.TallerRepository;
 import jakarta.persistence.EntityManager;
-import org.hibernate.HibernateException;
+import org.hibernate.StaleStateException;
 import org.hibernate.internal.SessionImpl;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
@@ -58,7 +58,7 @@ public class InscripcionService {
             // transacción, para poder traducirlo antes de salir del servicio.
             inscripciones.flush();
             entityManager.unwrap(SessionImpl.class).beforeTransactionCompletion();
-        } catch (OptimisticLockingFailureException | HibernateException ex) {
+        } catch (OptimisticLockingFailureException | StaleStateException ex) {
             // UC-002 A4: el taller cambió durante la confirmación.
             throw new ConflictoDeConcurrenciaException(
                     "El taller cambió y la inscripción no quedó hecha.", ex);

@@ -9,7 +9,7 @@ import edu.unam.talleres.model.InscripcionException;
 import edu.unam.talleres.repository.InscripcionRepository;
 import edu.unam.talleres.repository.TallerRepository;
 import jakarta.persistence.EntityManager;
-import org.hibernate.HibernateException;
+import org.hibernate.StaleStateException;
 import org.hibernate.internal.SessionImpl;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
@@ -58,7 +58,7 @@ public class CancelacionService {
             // transacción, para poder traducirlo antes de salir del servicio.
             inscripciones.flush();
             entityManager.unwrap(SessionImpl.class).beforeTransactionCompletion();
-        } catch (OptimisticLockingFailureException | HibernateException ex) {
+        } catch (OptimisticLockingFailureException | StaleStateException ex) {
             // UC-003 A1: al confirmar, la inscripción ya no está vigente.
             throw new ConflictoDeConcurrenciaException(
                     "La inscripción ya no está vigente.", ex);
