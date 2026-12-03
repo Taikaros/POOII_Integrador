@@ -34,7 +34,18 @@ jobs:
           restore-keys: |
             playwright-${{ runner.os }}-
 
+      - name: Instalar Chromium de Playwright
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '180000'
+        run: >-
+          ./mvnw -B -q exec:java
+          -Dexec.classpathScope=test
+          -Dexec.mainClass=com.microsoft.playwright.CLI
+          -Dexec.args="install --with-deps chromium"
+
       - name: Ejecutar ./mvnw clean verify
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '180000'
         run: ./mvnw -B clean verify
 
       - name: Comentar cobertura JaCoCo en Pull Request
