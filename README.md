@@ -38,3 +38,4 @@ Las decisiones vigentes están documentadas en `docs/adr/`:
 - **ADR-005:** Paquetes organizados por capa (`controller`, `service`, `model`, `repository`, `dto`) verificados con ArchUnit.
 - **ADR-006:** La consulta de inscriptos devuelve `Optional`.
 - **ADR-007:** El estado de la inscripción es un `enum` (`EstadoInscripcion`).
+- **ADR-008:** El conflicto de concurrencia se traduce a una excepción de dominio (`ConflictoDeConcurrenciaException`).
