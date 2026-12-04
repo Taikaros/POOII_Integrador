@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- Existe al menos un taller abierto con la fecha límite de inscripción no vencida, dado de alta por UC-001.
+- Existe al menos un taller con las inscripciones abiertas, dado de alta por UC-001.
 
 ## Main Success Scenario
 
@@ -73,6 +73,14 @@
 1. El sistema muestra un mensaje en español que indica que el plazo de inscripción del taller ya venció.
 2. Use case ends.
 
+### A7: El taller tiene las inscripciones cerradas
+
+**Trigger:** El bedel confirma la inscripción en un taller que ya tiene las inscripciones cerradas (step 5)  
+**Flow:**
+
+1. El sistema muestra un mensaje en español que indica que las inscripciones del taller están cerradas.
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -109,4 +117,4 @@ La inscripción se admite hasta la fecha límite de inscripción inclusive. Si l
 
 ### BR-006: Talleres ofrecidos
 
-El sistema ofrece únicamente los talleres cuya fecha límite de inscripción no haya vencido.
+El sistema ofrece únicamente los talleres que admiten inscripciones: fecha límite de inscripción no vencida y estado abierto.

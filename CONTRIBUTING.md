@@ -82,7 +82,7 @@ gitGraph
 | **`test/*`** | Corta (por tarea) | `develop` | Pruebas aisladas: unitarias puras (`TallerTest`, `InscripcionTest`), concurrencia real y mejoras de cobertura JaCoCo. |
 | **`ui/*`** | Corta (por tarea) | `develop` | Ajustes visuales en CSS (`src/main/resources/static/`), `/logo.svg` y estética de `marco.jte` respetando `ADR-004` y `docs/pantalla.md`. |
 | **`fix/*`** | Corta (por tarea) | `develop` (o `main` si es hotfix) | Corrección puntual de un bug o prueba rota. |
-| **`release/*`** | Por hito | `main` (y luego sync a `develop`) | Congelar una versión candidata a entrega/demo, revisar `README.md`, validar `./mvnw clean verify` y crear tag (`v1.0-*`, `v2.0-entrega`). |
+| **`release/*`** | Por hito | `main` (y luego sync a `develop`) | Congelar una versión candidata a entrega/demo, revisar `README.md`, validar `./mvnw clean verify` y crear tag (`v1.0-*`, `v2.0-semana2`, `v2.0-entrega`). |
 
 ---
 
@@ -167,6 +167,7 @@ Los tags anotados se crean únicamente sobre **`main`** al cerrar un hito y disp
 - `v1.0-semana1` — Cierre Semana 1 (Partes 1 y 2 completas).
 - `v1.1-parte3` — Cierre Parte 3 (Optional, Enum y Concurrencia real).
 - `v1.2-parte4` — Cierre Parte 4 (Fecha límite de inscripción + `Clock` + `V003`).
+- `v2.0-semana2` — Cierre Semana 2 (Partes 3, 4 y 5 con la extensión «Cerrar inscripciones»).
 - `v2.0-entrega` — Entrega final completa (con extensión/es y auditoría final).
 
 ### Repository Topics (tags del repositorio en GitHub)

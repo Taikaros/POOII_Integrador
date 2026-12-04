@@ -9,7 +9,7 @@ erDiagram
 
 ### TALLER
 
-Actividad de extensión con nombre, fecha de alta, fecha límite de inscripción, fecha de inicio y cupo que recibe inscripciones.
+Actividad de extensión con nombre, fecha de alta, fecha límite de inscripción, fecha de inicio, cupo y estado que recibe inscripciones mientras está abierta.
 
 | Attribute | Description | Data Type | Length/Precision | Validation Rules |
 |-----------|-------------|-----------|------------------|------------------|
@@ -19,6 +19,7 @@ Actividad de extensión con nombre, fecha de alta, fecha límite de inscripción
 | fecha_limite | Último día inclusive para inscribirse | Date | - | Not Null |
 | fecha_inicio | Fecha en que se dicta el taller | Date | - | Not Null |
 | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |
+| estado | Estado de las inscripciones del taller | Enum (VARCHAR) | 20 | Not Null, Values: ABIERTO, CERRADO |
 | version | Versión para bloqueo optimista | Long | 19 | Not Null |
 
 ### INSCRIPCION
@@ -33,4 +34,4 @@ Vínculo entre un participante y un taller, vigente hasta su cancelación.
 | documento | Documento que identifica al participante | String | 9 | Not Null |
 | estado | Vigencia de la inscripción | Enum (VARCHAR) | 20 | Not Null, Values: VIGENTE, CANCELADA |
 
-**Constraints:** `fecha_alta < fecha_limite <= fecha_inicio`. La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA. La inscripción se admite hasta `fecha_limite` inclusive.
+**Constraints:** `fecha_alta < fecha_limite <= fecha_inicio`. La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA. La inscripción se admite hasta `fecha_limite` inclusive. El cierre de inscripciones es definitivo: un taller en estado CERRADO no admite inscripciones aunque no haya vencido la fecha límite.
