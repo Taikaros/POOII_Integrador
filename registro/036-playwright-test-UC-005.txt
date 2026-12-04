@@ -1,0 +1,73 @@
+Comando: /playwright-test UC-005
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-03 23:13:18
+Fin: 2026-12-03 23:20:23  código de salida: 0
+
+I'll load the playwright-test skill to follow its workflow.
+
+[skill]  -> completed
+[read]  -> error
+[shell] ls docs/use_cases/ && echo "---" && ls src/test/java -R | head -80 -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] find src/main -type f | sort && echo "---GLOSARIO---" && ls docs -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] git status --short; git branch --show-current; ls docs/adr; grep -n "playwright" pom.xml -> completed
+[read]  -> completed
+[shell] cat registro/036-playwright-test-UC-005.txt; echo "=== pantalla"; cat docs/pantalla.md; echo "=== ADR010"; cat docs/adr/ADR-010*; echo "=== ADR011"; cat docs/adr/ADR-011* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+Now I'll create the Playwright test class.
+
+[write]  -> completed
+[shell] cd /home/luca/Documentos/POOII_Integrador && ./mvnw -q -Dtest=UC005CerrarLaInscripcionDeUnTallerIT test 2>&1 | tail -60 -> completed
+[shell] echo "JAVA_HOME=$JAVA_HOME"; java -version 2>&1; ls /usr/lib/jvm 2>/dev/null; grep -n -i "jdk\|java_home\|playwright\|chromium" README.md | head -40 -> completed
+[shell] which javac; ls -l /usr/lib/jvm/java-25-openjdk/bin | head; ls /usr/lib/jvm/java-27-openjdk/bin 2>/dev/null | head; readlink -f /usr/bin/java; mvn -version 2>&1 | head -5 -> completed
+[shell] cd /home/luca/Documentos/POOII_Integrador && grep -n "java.version\|<release>\|source>\|target>" pom.xml | head; JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q -Dtest=UC005CerrarLaInscripcionDeUnTallerIT test 2>&1 | tail -60 -> completed
+[edit]  -> completed
+[shell] cd /home/luca/Documentos/POOII_Integrador && JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q -Dtest=UC005CerrarLaInscripcionDeUnTallerIT test 2>&1 | tail -30 -> completed
+[shell] cd /home/luca/Documentos/POOII_Integrador && cat target/surefire-reports/edu.unam.talleres.UC005CerrarLaInscripcionDeUnTallerIT.txt -> completed
+[read]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] cd /home/luca/Documentos/POOII_Integrador && JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q -Dtest=UC005CerrarLaInscripcionDeUnTallerIT test >/tmp/opencode/uc005-it.log 2>&1; echo "exit=$?"; cat target/surefire-reports/edu.unam.talleres.UC005CerrarLaInscripcionDeUnTallerIT.txt -> completed
+[read]  -> completed
+Listo. Creé `src/test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerIT.java`, siguiendo el patrón de los IT existentes (Spring Boot en puerto aleatorio, Playwright/Chromium headless, localizadores por rol y etiqueta).
+
+**Qué cubre**
+
+| Escenario | Verificación en el navegador |
+|---|---|
+| Flujo principal + BR-001 | Solo se ofrecen talleres abiertos (no cerrados ni vencidos); al confirmar aparece «Inscripciones cerradas.» y el taller sale de las opciones. |
+| BR-004 | Inscriptos vigentes y cancelados conservan su estado; la fecha límite no cambia. |
+| BR-003 | El taller cerrado ya no aparece al inscribir un participante. |
+| A1 | Sin talleres abiertos se muestra «No hay talleres con las inscripciones abiertas.» y no hay formulario. |
+| A2 | Otro bedel cierra el taller en una segunda página; al confirmar el formulario viejo se muestra «Las inscripciones del taller ya están cerradas.» y no se altera el resto. |
+| A4 | El plazo vence con el formulario abierto (se ajustan las fechas en la base) y al confirmar se informa «El plazo de inscripción del taller ya venció.» sin cerrar. |
+| A5 | Al volver a Inicio no cambia ningún taller. |
+
+A3 (el taller cambió durante la confirmación) queda fuera del recorrido de navegador porque el conflicto optimista solo se puede intercalar dentro de la transacción; ya está cubierto por `UC005CerrarLaInscripcionDeUnTallerCambioDeTallerTest` (MockMvc).
+
+**Ejecución**
+
+```
+JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -Dtest=UC005CerrarLaInscripcionDeUnTallerIT test
+```
+
+Resultado: `Tests run: 5, Failures: 0, Errors: 0`. No se tocó `pom.xml` ni `**Status:**`. Nota: el `java` del entorno es un JRE; usé el JDK 27 disponible solo para la corrida.
+
+Siguiente: /coverage-check UC-005
+
+Sesión: ses_dc12c2b6affe5phUR0UtQi8CvQ
