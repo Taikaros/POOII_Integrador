@@ -4,6 +4,8 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -33,13 +35,18 @@ public class Taller {
 
     private int cupo;
 
+    // ADR-010: el estado de las inscripciones se persiste como texto.
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20, nullable = false)
+    private EstadoTaller estado;
+
     @Version
     private long version;
 
     protected Taller() {
     }
 
-    // UC-001 BR-003: el taller nace abierto; no existe otro estado.
+    // UC-001 BR-003: el taller nace con las inscripciones abiertas.
     public Taller(String nombre, LocalDate fechaAlta, LocalDate fechaLimite, LocalDate fechaInicio, int cupo) {
         // UC-001 BR-001: el nombre y las tres fechas son obligatorios.
         if (nombre == null || nombre.isBlank()) {
@@ -71,6 +78,7 @@ public class Taller {
         this.fechaLimite = fechaLimite;
         this.fechaInicio = fechaInicio;
         this.cupo = cupo;
+        this.estado = EstadoTaller.ABIERTO;
     }
 
     public Long getId() {
@@ -93,13 +101,34 @@ public class Taller {
         return fechaInicio;
     }
 
-    // UC-002 BR-005: la inscripción está abierta hasta la fecha límite inclusive.
+    // UC-002 BR-005 / UC-005 BR-003: solo un taller abierto admite inscripciones,
+    // y lo hace hasta la fecha límite inclusive.
     public boolean estaAbierta(LocalDate hoy) {
-        return hoy != null && !hoy.isAfter(fechaLimite);
+        return estado == EstadoTaller.ABIERTO && hoy != null && !hoy.isAfter(fechaLimite);
+    }
+
+    // UC-005 BR-001: solo se cierran talleres con las inscripciones abiertas; el
+    // cierre se admite hasta la fecha límite inclusive.
+    // UC-005 BR-002: el cierre es definitivo, no existe reapertura.
+    public void cerrar(LocalDate hoy) {
+        // UC-005 A2: al confirmar, el taller ya tiene las inscripciones cerradas.
+        if (estado == EstadoTaller.CERRADO) {
+            throw new TallerException("Las inscripciones del taller ya están cerradas.");
+        }
+        // UC-005 A4: el plazo de inscripción venció antes de confirmar el cierre.
+        if (hoy == null || hoy.isAfter(fechaLimite)) {
+            throw new TallerException("El plazo de inscripción del taller ya venció.");
+        }
+        // UC-005 BR-004: el cierre no cancela inscripciones ni modifica la fecha límite.
+        estado = EstadoTaller.CERRADO;
     }
 
     public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado,
             LocalDate hoy) {
+        // UC-002 A7 / UC-005 BR-003: un taller cerrado no recibe inscripciones nuevas.
+        if (estado == EstadoTaller.CERRADO) {
+            throw new InscripcionException("Las inscripciones del taller están cerradas.");
+        }
         // UC-002 BR-005: vencida la fecha límite, el taller ya no admite inscripciones.
         if (!estaAbierta(hoy)) {
             throw new InscripcionException("El plazo de inscripción del taller ya venció.");

@@ -19,4 +19,10 @@ public interface TallerRepository extends JpaRepository<Taller, Long> {
     @Lock(LockModeType.OPTIMISTIC_FORCE_INCREMENT)
     @Query("select t from Taller t where t.id = :id")
     Optional<Taller> buscarParaInscribir(@Param("id") Long id);
+
+    // UC-005 A3: el cierre decide sobre el taller actualizado; si otro movimiento
+    // tocó el taller, la confirmación falla con bloqueo optimista (ADR-010).
+    @Lock(LockModeType.OPTIMISTIC_FORCE_INCREMENT)
+    @Query("select t from Taller t where t.id = :id")
+    Optional<Taller> buscarParaCerrar(@Param("id") Long id);
 }

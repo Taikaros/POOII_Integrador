@@ -1,0 +1,74 @@
+Comando: /implement UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-03 22:52:33
+Fin: 2026-12-03 22:56:28  código de salida: 0
+
+[skill]  -> completed
+[shell] ls -R docs | head -100 -> completed
+[shell] cat docs/use_cases/UC-002-*.md -> completed
+[shell] cat docs/glossary.md; echo ====; cat docs/entity_model.md -> completed
+[shell] find src -type f | sort; echo ====; cat pom.xml -> completed
+[shell] cat docs/requirements.md -> completed
+[shell] cat docs/pantalla.md; echo ====; for f in docs/adr/*.md; do echo "### $f"; cat "$f"; done -> completed
+[shell] for f in src/main/java/edu/unam/talleres/model/*.java; do echo "### $f"; cat "$f"; done -> completed
+[shell] for f in src/main/java/edu/unam/talleres/repository/*.java src/main/java/edu/unam/talleres/service/*.java; do echo "### $f"; cat "$f"; done -> completed
+[shell] for f in src/main/jte/inscribir/formulario.jte src/main/jte/layout/marco.jte src/main/jte/cerrar/formulario.jte src/main/jte/cancelar/formulario.jte src/main/jte/alta/formulario.jte; do echo "### $f"; cat "$f"; done; echo ====; cat src/main/resources/application.properties; for f in src/main/resources/db/migration/*.sql; do echo "### $f"; cat "$f"; done -> completed
+[shell] for f in src/main/java/edu/unam/talleres/controller/*.java src/main/java/edu/unam/talleres/dto/*.java; do echo "### $f"; cat "$f"; done -> completed
+[shell] cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java; echo =====; cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+[shell] git status --short; git log --oneline -8; cat src/main/java/edu/unam/talleres/UseCase.java; cat src/main/java/edu/unam/talleres/TalleresApplication.java -> completed
+[shell] cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java; echo =====; cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteConcurrenteTest.java -> completed
+[shell] cat registro/033-implement-UC-002.txt; echo ====; grep -rn "UC-002" src/test/java | head -50 -> completed
+[shell] grep -rn "cerradas" src/test/java | head -30; echo ====; grep -rn "A7" docs/use_cases/UC-002-inscribir-un-participante.md src/main/java src/test/java | head -> completed
+[shell] git log --oneline --all -- docs/use_cases/UC-002-inscribir-un-participante.md; echo ====; git show --stat HEAD; echo ====; git diff HEAD -- docs | head -50 -> completed
+[shell] sed -n '1,220p' src/test/java/edu/unam/talleres/model/TallerTest.java; echo ====; cat src/main/jte/inicio/principal.jte; echo ====; cat .opencode/skills/implement/references/formulario.jte -> completed
+[shell] git show 6750f27 -- docs/use_cases/UC-002-inscribir-un-participante.md; echo ====; git show bc22457 -- docs/use_cases/UC-002-inscribir-un-participante.md | head -120 -> completed
+[shell] git branch --show-current; ./mvnw -q compile 2>&1 | tail -30; echo "EXIT=$?" -> completed
+[shell] echo "$JAVA_HOME"; which java; java -version 2>&1; ls /usr/lib/jvm 2>/dev/null; update-alternatives --list java 2>/dev/null -> completed
+[shell] ls /usr/lib/jvm/java-25-openjdk/bin/javac && /usr/lib/jvm/java-25-openjdk/bin/javac -version -> completed
+[shell] find / -maxdepth 6 -name javac -type f 2>/dev/null | head -20; ls ~/.jdks 2>/dev/null; ls ~/.sdkman/candidates/java 2>/dev/null -> completed
+[shell] JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q compile 2>&1 | tail -40; echo "EXIT=${PIPESTATUS[0]}" -> completed
+[shell] JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q -Dtest='UC002InscribirUnParticipanteTest,InscripcionTest,TallerTest' test 2>&1 | tail -40; echo "EXIT=${PIPESTATUS[0]}" -> completed
+Revisé la implementación existente de UC-002 contra la especificación, el modelo de entidades, el glosario, los requisitos y las ADR.
+
+## Resultado de la reconciliación
+
+No hizo falta modificar código: UC-002 ya estaba implementado y coincide con la especificación vigente, incluidos los cambios de la Parte 5.
+
+**Cobertura verificada:**
+
+| Elemento | Implementación |
+|---|---|
+| Flujo principal | `InscripcionController` (`GET/POST /inscripciones`), `InscripcionService.inscribir`, `Inscripcion` |
+| BR-001 datos obligatorios | `Inscripcion` constructor + `InscripcionService` |
+| BR-002 cupo | `Taller.inscribir` con conteo de vigentes |
+| BR-003 sin duplicados | `existsByTallerAndDocumentoAndEstado` + `Taller.inscribir` |
+| BR-004 nace vigente | `Inscripcion` constructor |
+| BR-005 plazo inclusive | `Taller.estaAbierta` / `Taller.inscribir` con `Clock` (ADR-009) |
+| BR-006 talleres ofrecidos | filtro por `estaAbierta(hoy)` con estado y fecha límite |
+| A1 | mensajes en español y formulario reconstruido con los datos ingresados |
+| A2 / A3 | mensajes «El taller ya no tiene lugar.» / «La persona ya está inscripta en el taller.» |
+| A4 | `ConflictoDeConcurrenciaException` traducida en el servicio (ADR-003/008) |
+| A5 | formulario en blanco al reingresar |
+| A6 / A7 | «El plazo de inscripción del taller ya venció.» / «Las inscripciones del taller están cerradas.» |
+
+También confirmé:
+- Paquetes por capa según ADR-005.
+- Plantilla `src/main/jte/inscribir/formulario.jte` dentro de `layout/marco.jte` con `activo = "inscribir"` (ADR-004).
+- Esquema Flyway (`V001`–`V004`) alineado con `docs/entity_model.md`, sin migración nueva.
+- Reglas marcadas con `UC-002 BR-XXX` en entidad/servicio, no en controlador ni plantilla.
+- Pom y propiedades JTE correctos (`generate`, `sourceDirectory`, `contentType`, precompilado).
+
+## Verificación
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q compile
+JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q -Dtest='UC002InscribirUnParticipanteTest,InscripcionTest,TallerTest' test
+```
+
+Ambos terminaron correctamente.
+
+No hay preguntas abiertas ni huecos detectados.
+
+Siguiente: `/spring-boot-test UC-002`
+
+Sesión: ses_dc13f2e8bffeOrtZt46sf2r1RB

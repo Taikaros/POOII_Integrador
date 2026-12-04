@@ -113,6 +113,26 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
+    @UseCase(id = "UC-002", scenario = "A7: El taller tiene las inscripciones cerradas")
+    void conInscripcionesCerradasMuestraElMensajeYNoInscribe() throws Exception {
+        Taller cerrado = taller("Taller de cerámica", 20);
+        cerrado.cerrar(LocalDate.now(reloj));
+        talleres.save(cerrado);
+
+        mvc.perform(post("/inscripciones")
+                        .param("tallerId", cerrado.getId().toString())
+                        .param("nombre", "Ana Pérez")
+                        .param("documento", "30111222"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(model().attribute("formulario",
+                        new FormularioInscripcion(List.of(), cerrado.getId().toString(), "Ana Pérez",
+                                "30111222", "Las inscripciones del taller están cerradas.", null)));
+
+        assertThat(inscripciones.count()).isZero();
+    }
+
+    @Test
     @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
     void sinTallerMuestraElMensajeYNoInscribe() throws Exception {
         Taller taller = taller("Taller de cerámica", 20);
