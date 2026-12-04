@@ -1,0 +1,4 @@
+ALTER TABLE taller ADD COLUMN estado VARCHAR(20) DEFAULT 'ABIERTO' NOT NULL;
+
+ALTER TABLE taller ADD CONSTRAINT ck_taller_estado
+    CHECK (estado IN ('ABIERTO', 'CERRADO'));

@@ -54,6 +54,7 @@ Esta convención reemplaza, en este proyecto, el hard gate en inglés del skill 
 
 El equipo trabaja con el GitFlow y las GitHub Actions documentados en `CONTRIBUTING.md`. Antes de commitear, pushear o abrir un Pull Request, el agente **debe verificar y avisar al usuario**:
 
+- **Issue obligatorio antes de pushear o abrir PR (y cierre al mergear):** **NUNCA** hacer `git push` ni abrir un PR sin un Issue asociado en GitHub. Si no existe, crearlo primero (`gh issue create`) con sus labels (Tipo + Semana/Parte según `CONTRIBUTING.md`) y referenciarlo en el PR con `Closes #N` (o `Fixes #N`) y los mismos labels. Al mergear el PR (incluso en `develop`), asegurar que el Issue quede cerrado (lo hace `.github/workflows/close-linked-issue.yml`; verificar con `gh issue view N` o cerrar con `gh issue close N`).
 - **No commitear ni trabajar directo en `main`:** partir siempre desde `develop` actualizado creando una rama corta según la tarea (`feat/*`, `docs/*`, `test/*`, `ui/*`, `fix/*`, `release/*`).
 - **Destinos de PR:** las ramas de tarea abren PR hacia `develop`; solo `release/*` (o el cierre de un hito completo) promueve cambios hacia `main`.
 - **Auditoría de `registro/` y Flyway:** nunca modificar, renombrar ni borrar archivos existentes en `registro/` ni migraciones Flyway ya aplicadas (el workflow `.github/workflows/audit-guard.yml` bloqueará el PR).

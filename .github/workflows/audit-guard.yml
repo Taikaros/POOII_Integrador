@@ -40,10 +40,31 @@ jobs:
           fi
           echo "OK: migraciones Flyway existentes intactas."
 
+      - name: Verificar referencia a un Issue en el PR
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$HEAD_REF" = "develop" ] && [ "$BASE_REF" = "main" ]; then
+            echo "OK: PR de promoción develop -> main (exento de Issue individual)."
+            exit 0
+          fi
+          TEXT="$PR_TITLE
+          $PR_BODY"
+          if echo "$TEXT" | grep -qE '(^|[[:space:](])((Closes|Fixes|Resolves|Refs)[[:space:]]+)?#[0-9]+'; then
+            echo "OK: el PR referencia un Issue."
+          else
+            echo "::error::Todo PR debe estar asociado a un Issue previo en GitHub (incluí 'Closes #<numero>' o 'Refs #<numero>' en la descripción). Ver CONTRIBUTING.md."
+            exit 1
+          fi
+
       - name: Resumen de auditoría
         run: |
           {
             echo "### Verificación de Auditoría"
             echo "- \`registro/\`: sin modificaciones ni borrados de corridas previas."
             echo "- \`src/main/resources/db/migration/\`: sin alteraciones en migraciones aplicadas."
+            echo "- Issue enlazado: verificado en título/descripción del PR."
           } >> "$GITHUB_STEP_SUMMARY"

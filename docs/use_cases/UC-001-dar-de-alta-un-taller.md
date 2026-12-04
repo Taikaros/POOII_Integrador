@@ -5,7 +5,7 @@
 **Use Case ID:** UC-001  
 **Use Case Name:** Dar de alta un taller  
 **Primary Actor:** Bedel  
-**Goal:** Dar de alta un taller abierto para que pueda recibir inscripciones  
+**Goal:** Dar de alta un taller abierto para que pueda recibir inscripciones hasta la fecha límite  
 **Trigger:** El bedel decide ofrecer un nuevo taller de extensión  
 **Status:** Approved  
 
@@ -18,10 +18,10 @@ _Ninguna — el bedel puede dar de alta un taller en cualquier momento._
 ## Main Success Scenario
 
 1. El bedel solicita dar de alta un taller.
-2. El sistema muestra el formulario de alta con nombre, fecha y cupo.
-3. El bedel ingresa el nombre, la fecha y el cupo del taller.
+2. El sistema muestra el formulario de alta con nombre, fecha límite de inscripción, fecha de inicio y cupo.
+3. El bedel ingresa el nombre, la fecha límite de inscripción, la fecha de inicio y el cupo del taller.
 4. El bedel confirma el alta.
-5. El sistema da de alta el taller en estado abierto y muestra la confirmación.
+5. El sistema registra la fecha de alta con el reloj de la aplicación, da de alta el taller en estado abierto y muestra la confirmación.
 
 ## Alternative Flows
 
@@ -45,8 +45,8 @@ _Ninguna — el bedel puede dar de alta un taller en cualquier momento._
 
 ### Success Postconditions
 
-- El taller queda dado de alta en estado abierto con su nombre, fecha y cupo.
-- El taller puede recibir inscripciones.
+- El taller queda dado de alta en estado abierto con su nombre, fecha de alta, fecha límite de inscripción, fecha de inicio y cupo.
+- El taller puede recibir inscripciones hasta la fecha límite inclusive.
 
 ### Failure Postconditions
 
@@ -57,7 +57,7 @@ _Ninguna — el bedel puede dar de alta un taller en cualquier momento._
 
 ### BR-001: Datos obligatorios
 
-El nombre, la fecha y el cupo son obligatorios para dar de alta un taller. La fecha debe ser posterior a la fecha actual y se carga con formato dd/mm/aaaa. El cupo debe ser un número entero mayor que cero y menor o igual a cien.
+El nombre, la fecha límite de inscripción, la fecha de inicio y el cupo son obligatorios para dar de alta un taller. Las fechas se cargan con formato dd/mm/aaaa. La fecha de alta la registra el sistema con el reloj de la aplicación y no se carga en el formulario. El cupo debe ser un número entero mayor que cero y menor o igual a cien.
 
 ### BR-002: Cupo mayor que cero
 
@@ -66,3 +66,7 @@ El cupo es un entero mayor que cero y menor o igual a cien.
 ### BR-003: El taller nace abierto
 
 Todo taller dado de alta queda en estado abierto y puede recibir inscripciones.
+
+### BR-004: Orden de las fechas
+
+Las fechas del taller cumplen `fechaAlta < fechaLimite <= fechaInicio`. La fecha límite de inscripción es posterior a la fecha de alta y no posterior a la fecha de inicio. Si no se cumple, el sistema rechaza el alta con un mensaje en español.

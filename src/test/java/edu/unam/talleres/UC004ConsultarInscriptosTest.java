@@ -149,7 +149,8 @@ class UC004ConsultarInscriptosTest {
     }
 
     private Taller taller(String nombre, int cupo) {
-        return talleres.save(new Taller(nombre, LocalDate.now().plusDays(7), cupo));
+        LocalDate hoy = LocalDate.now();
+        return talleres.save(new Taller(nombre, hoy, hoy.plusDays(7), hoy.plusDays(10), cupo));
     }
 
     private static ConsultaFormulario formulario(MvcResult resultado) {

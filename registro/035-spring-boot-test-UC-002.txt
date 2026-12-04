@@ -1,0 +1,95 @@
+Comando: /spring-boot-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-03 23:07:11
+Fin: 2026-12-03 23:12:01  código de salida: 0
+
+I'll start by loading the spring-boot-test skill.
+
+[skill]  -> completed
+[glob] src/main/java/edu/unam/talleres/**/*.java -> completed
+[glob] docs/use_cases/UC-002-*.md -> completed
+[read]  -> completed
+[glob] src/test/**/* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/**/*.md -> completed
+[grep] A7|cerradas -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] private Taller tallerCerrado|private Taller tallerVencido|private Taller taller\( -> completed
+[shell] ./mvnw -q -Dtest='UC002*Test' test -> completed
+[read]  -> completed
+[shell] ls /usr/lib/jvm 2>/dev/null; java -version 2>&1 | head -3; echo "JAVA_HOME=$JAVA_HOME" -> completed
+[shell] JAVA_HOME=/usr/lib/jvm/java-25-openjdk ./mvnw -q -Dtest='UC002*Test' test -> completed
+[shell] ls -la /usr/lib/jvm/java-25-openjdk/bin/javac /usr/lib/jvm/java-27-openjdk/bin/javac 2>&1; /usr/lib/jvm/java-25-openjdk/bin/javac -version 2>&1 -> completed
+[shell] JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q -Dtest='UC002*Test' test -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[edit]  -> completed
+[shell] JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q -Dtest='UC002*Test' test 2>&1 | tail -40 -> completed
+[shell] grep -h "tests=" target/surefire-reports/TEST-edu.unam.talleres.UC002*.xml | sed 's/ xmlns.*//' ; grep -l "failures=\"[1-9]\|errors=\"[1-9]" target/surefire-reports/TEST-edu.unam.talleres.UC002*.xml 2>/dev/null || true -> completed
+[shell] grep -ho 'name="[^"]*" time="[^"]*" tests="[0-9]*" errors="[0-9]*" skipped="[0-9]*" failures="[0-9]*"' target/surefire-reports/TEST-edu.unam.talleres.UC002*.xml -> completed
+[shell] JAVA_HOME=/usr/lib/jvm/java-27-openjdk ./mvnw -q test > /tmp/opencode/uc002-test.log 2>&1; echo "exit=$?"; grep -h 'Tests run:' /tmp/opencode/uc002-test.log | tail -5; grep -E 'BUILD|ERROR|FAIL' /tmp/opencode/uc002-test.log | tail -20 -> completed
+[shell] git status --short; git diff --stat -> completed
+[read]  -> completed
+Listo. Ejecuté el flujo completo de `/spring-boot-test UC-002` sobre la especificación `docs/use_cases/UC-002-inscribir-un-participante.md`.
+
+## Verificación
+
+- **Status:** `Approved` — se puede probar.
+- Leí requisitos (`FR-002`, `NFR-001`, `NFR-002`, `C-001`–`C-004`), glosario, `entity_model.md` y las ADR vigentes (en especial ADR-008, ADR-009 y ADR-010).
+- La convención ya existente se mantiene: `@SpringBootTest` + `@AutoConfigureMockMvc`, H2 con Flyway y la anotación `@UseCase`.
+
+## Cobertura de la especificación
+
+| Escenario | Prueba |
+|---|---|
+| Flujo principal | `inscribeUnParticipanteYLoConfirma` |
+| Flujo principal (postcondición de cupo) | `unaInscripcionCanceladaLiberaUnLugar` |
+| A1: Datos faltantes o inválidos | 4 pruebas (taller, taller inexistente, nombre, documento) |
+| A2: Cupo completo | `conCupoCompletoMuestraElMensajeYNoInscribe` |
+| A3: Documento ya inscripto | `conDocumentoYaInscriptoMuestraElMensajeYNoInscribe` |
+| A4: El taller cambió durante la confirmación | `UC002InscribirUnParticipanteCambioDeTallerTest` y `UC002InscribirUnParticipanteConcurrenteTest` |
+| A5: El bedel abandona la inscripción | `abandonarLaInscripcionDescartaLosDatos` |
+| A6: Plazo de inscripción vencido | `conPlazoVencidoMuestraElMensajeYNoInscribe` |
+| A7: El taller tiene las inscripciones cerradas | **agregada ahora** en `UC002InscribirUnParticipanteTest` |
+
+La única rama sin prueba propia era **A7**: el test existente de plazo vencido ejercitaba un taller con fecha vencida, no un taller en estado `CERRADO` dentro del plazo. Agregué `conInscripcionesCerradasMuestraElMensajeYNoInscribe`, que verifica el mensaje «Las inscripciones del taller están cerradas.», que no se ofrece el taller cerrado y que no se persiste ninguna inscripción.
+
+## Archivo modificado
+
+- `src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java` (+20 líneas)
+
+No modifiqué código de producción ni la línea `**Status:**`.
+
+## Resultado
+
+```
+UC002InscribirUnParticipanteTest                   tests=13  failures=0  errors=0
+UC002InscribirUnParticipanteCambioDeTallerTest     tests=1   failures=0  errors=0
+UC002InscribirUnParticipanteConcurrenteTest        tests=1   failures=0  errors=0
+```
+
+La suite unitaria completa (`./mvnw test`) también terminó con `exit=0`.
+
+Nota de entorno: el `java-25-openjdk` instalado no incluye `javac`; las pruebas se ejecutaron con `JAVA_HOME=/usr/lib/jvm/java-27-openjdk`.
+
+Siguiente: `/coverage-check UC-002`.
+
+Sesión: ses_dc131c564ffe7attQLr0bQ6L3E

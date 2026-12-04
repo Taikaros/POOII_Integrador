@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -55,6 +56,9 @@ class UC003CancelarUnaInscripcionCambioDeTallerTest {
     @Autowired
     private PlatformTransactionManager transacciones;
 
+    @Autowired
+    private Clock reloj;
+
     @MockitoBean
     private TallerRepository talleres;
 
@@ -65,7 +69,8 @@ class UC003CancelarUnaInscripcionCambioDeTallerTest {
     @BeforeEach
     void preparar() {
         new TransactionTemplate(transacciones).executeWithoutResult(estado -> {
-            Taller taller = new Taller("Taller de cerámica", LocalDate.now().plusDays(7), 20);
+            LocalDate hoy = LocalDate.now(reloj);
+            Taller taller = new Taller("Taller de cerámica", hoy, hoy.plusDays(7), hoy.plusDays(10), 20);
             em.persist(taller);
             Inscripcion inscripcion = new Inscripcion(taller, "Ana Pérez", "30111222");
             em.persist(inscripcion);

@@ -1,0 +1,90 @@
+Comando: /use-case-spec UC-005
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-03 22:41:15
+Fin: 2026-12-03 22:43:45  código de salida: 0
+
+[skill]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/adr/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] find src -type f | sort -> completed
+[shell] ls -la; ls registro 2>/dev/null | head -40 -> completed
+[grep] UC-005|A3|A4 -> completed
+[grep] UC-005|UC005|cerrar -> completed
+[grep] UC-005 -> completed
+[read]  -> completed
+[shell] git status --short; git log --oneline -8; git branch --show-current -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md; echo "exit=$?" -> completed
+[shell] python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs 2>&1 | tail -30 -> completed
+The spec exists and already passes the validator, so this run is a reconciliation pass against the current sources. Two things in it are now out of date with `docs/adr/ADR-010` and `docs/requirements.md`:
+
+- A2 mixes **taller ya cerrado** with **fecha límite vencida**, but ADR-010 requires distinct rejections (UC-002 A6/A7 already do).
+- The goal says "antes de la fecha límite", while FR-005 and the glossary say "mientras la fecha límite no haya vencido" (inclusive).
+
+I'll update it and keep A3 as the concurrency flow because ADR-010 cites "UC-005 A3".
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[read]  -> completed
+[shell] python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-*.md; echo "validator_exit=$?" -> completed
+[shell] python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs 2>&1 | tail -20; echo "lint_exit=$?" -> completed
+[shell] git diff --stat -- docs; git status --short -> completed
+Actualicé `docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md` (el archivo ya existía y estaba `Approved`). La corrida fue de reconciliación contra las fuentes vigentes, no una reescritura ciega.
+
+**Qué cambié**
+
+- **Objetivo**: pasó de “antes de la fecha límite” a “mientras la fecha límite de inscripción no haya vencido”, alineado con FR-005 y con el glosario (el último día es inclusive).
+- **A2 partida en dos causas** según ADR-010:
+  - `A2: El taller ya está cerrado`;
+  - `A4: El plazo de inscripción venció`.
+  
+  Antes una sola A2 mezclaba “ya está cerrado” con “fecha límite vencida” y perdía la causa que ADR-010 exige distinguir (igual que UC-002 A6/A7).
+- **A3 se mantiene como el flujo de concurrencia**, porque ADR-010 lo referencia explícitamente como “UC-005 A3”. Por eso la numeración quedó A1, A2, A3, A4 (plazo) y A5 (abandono).
+- **Paso 2 y 4**: “inscripciones abiertas” en plural, y el paso 4 ahora dice explícitamente que el sistema cierra las inscripciones y deja el taller cerrado.
+- **Postcondiciones**: el éxito aclara que el taller no recibe inscripciones *aunque la fecha límite no haya vencido*; el fallo garantiza que no cambian ni el estado, ni los inscriptos vigentes, ni la fecha límite.
+- **BR-001**: agregué que el cierre se admite hasta la fecha límite inclusive.
+
+**Aclarado / asumido**
+
+- **Asumido**: el cierre se ofrece solo para talleres con estado abierto y fecha límite no vencida; un taller ya cerrado no aparece en el paso 2 (lo resuelve A1/A2).
+- **Asumido**: la precondición sigue siendo solo “existe al menos un taller”; que no haya ninguno con inscripciones abiertas se trata como A1, no como precondición.
+- **Asumido**: se mantiene `Status: Approved`; UC-005 todavía no está implementado (no hay controlador, servicio ni plantilla de cierre en `src/`).
+- **Abierto**: nada pendiente de otras fuentes.
+
+**Validaciones**
+
+- `validate_use_case.py --strict docs/use_cases/UC-*.md` → 5 archivos, 0 errores, 0 warnings.
+- `spec_lint.py --docs docs` → 0 errores, 0 warnings.
+
+El cambio está sin commitear (`docs/.../UC-005-...md` modificado; `registro/030-...txt` lo generó `ejecutar.sh`, no lo toqué). Para la revisión semántica formal, el siguiente paso es `/spec-review UC-005`.
+
+Sesión: ses_dc14984d9ffeLAJl8rYhCGVkKX

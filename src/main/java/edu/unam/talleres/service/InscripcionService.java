@@ -1,13 +1,20 @@
 package edu.unam.talleres.service;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 import edu.unam.talleres.dto.TallerOpcion;
+import edu.unam.talleres.model.ConflictoDeConcurrenciaException;
 import edu.unam.talleres.model.Inscripcion;
 import edu.unam.talleres.model.InscripcionException;
 import edu.unam.talleres.model.Taller;
 import edu.unam.talleres.repository.InscripcionRepository;
 import edu.unam.talleres.repository.TallerRepository;
+import jakarta.persistence.EntityManager;
+import org.hibernate.StaleStateException;
+import org.hibernate.internal.SessionImpl;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,14 +25,24 @@ public class InscripcionService {
 
     private final InscripcionRepository inscripciones;
 
-    public InscripcionService(TallerRepository talleres, InscripcionRepository inscripciones) {
+    private final EntityManager entityManager;
+
+    private final Clock reloj;
+
+    public InscripcionService(TallerRepository talleres, InscripcionRepository inscripciones,
+            EntityManager entityManager, Clock reloj) {
         this.talleres = talleres;
         this.inscripciones = inscripciones;
+        this.entityManager = entityManager;
+        this.reloj = reloj;
     }
 
     @Transactional(readOnly = true)
     public List<TallerOpcion> talleres() {
+        // UC-002 BR-006: solo se ofrecen talleres con la inscripción abierta.
+        LocalDate hoy = LocalDate.now(reloj);
         return talleres.findAllByOrderByIdAsc().stream()
+                .filter(taller -> taller.estaAbierta(hoy))
                 .map(taller -> new TallerOpcion(taller.getId(), taller.getNombre()))
                 .toList();
     }
@@ -42,6 +59,19 @@ public class InscripcionService {
         long vigentes = inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE);
         boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
                 .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, Inscripcion.VIGENTE);
-        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
+        // UC-002 BR-005: el plazo se evalúa con el reloj inyectado.
+        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado,
+                LocalDate.now(reloj)));
+        try {
+            // ADR-008: el incremento de versión del bloqueo optimista se resuelve en
+            // beforeTransactionCompletion, no en flush. Se fuerza aquí, dentro de la
+            // transacción, para poder traducirlo antes de salir del servicio.
+            inscripciones.flush();
+            entityManager.unwrap(SessionImpl.class).beforeTransactionCompletion();
+        } catch (OptimisticLockingFailureException | StaleStateException ex) {
+            // UC-002 A4: el taller cambió durante la confirmación.
+            throw new ConflictoDeConcurrenciaException(
+                    "El taller cambió y la inscripción no quedó hecha.", ex);
+        }
     }
 }
