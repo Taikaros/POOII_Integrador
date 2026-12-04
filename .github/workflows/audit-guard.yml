@@ -40,6 +40,23 @@ jobs:
           fi
           echo "OK: migraciones Flyway existentes intactas."
 
+      - name: Verificar que solo ramas release/* apunten a main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$BASE_REF" = "main" ]; then
+            case "$HEAD_REF" in
+              release/*)
+                echo "OK: PR de release ($HEAD_REF -> main)."
+                ;;
+              *)
+                echo "::error::Solo se permiten Pull Requests hacia 'main' desde ramas 'release/*' (recibido: '$HEAD_REF'). Los cambios de trabajo deben apuntar a 'develop'. Ver CONTRIBUTING.md."
+                exit 1
+                ;;
+            esac
+          fi
+
       - name: Verificar referencia a un Issue en el PR
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -47,9 +64,13 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
         run: |
-          if [ "$HEAD_REF" = "develop" ] && [ "$BASE_REF" = "main" ]; then
-            echo "OK: PR de promoción develop -> main (exento de Issue individual)."
-            exit 0
+          if [ "$BASE_REF" = "main" ]; then
+            case "$HEAD_REF" in
+              release/*)
+                echo "OK: PR de release ($HEAD_REF -> main) exento de Issue individual."
+                exit 0
+                ;;
+            esac
           fi
           TEXT="$PR_TITLE
           $PR_BODY"
@@ -66,5 +87,6 @@ jobs:
             echo "### Verificación de Auditoría"
             echo "- \`registro/\`: sin modificaciones ni borrados de corridas previas."
             echo "- \`src/main/resources/db/migration/\`: sin alteraciones en migraciones aplicadas."
+            echo "- Destino \`main\`: restringido exclusivamente a ramas \`release/*\`."
             echo "- Issue enlazado: verificado en título/descripción del PR."
           } >> "$GITHUB_STEP_SUMMARY"
