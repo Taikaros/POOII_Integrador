@@ -14,14 +14,15 @@ La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, e
 
 # Los talleres
 
-Cada taller tiene nombre, fecha y cupo. El cupo es un entero mayor que cero. Al darlo de alta, el taller nace abierto y puede recibir inscripciones.
+Cada taller tiene nombre, fecha de alta, fecha límite de inscripción, fecha de inicio y cupo. La fecha de alta la registra el sistema con el reloj de la aplicación. El cupo es un entero mayor que cero. Las fechas cumplen `fechaAlta < fechaLimite <= fechaInicio`. Al darlo de alta, el taller nace abierto y puede recibir inscripciones hasta la fecha límite inclusive.
 
 # La inscripción
 
-El bedel inscribe a un participante, con nombre y documento, en un taller abierto que todavía tiene lugar.
+El bedel inscribe a un participante, con nombre y documento, en un taller con inscripción abierta que todavía tiene lugar. La inscripción se admite hasta la fecha límite inclusive.
 
 Reglas:
 
+- Solo se ofrecen talleres cuya fecha límite de inscripción no haya vencido.
 - No se inscribe si las inscripciones vigentes ya cubren el cupo.
 - La misma persona no queda dos veces vigente en el mismo taller. La persona se reconoce por el documento.
 

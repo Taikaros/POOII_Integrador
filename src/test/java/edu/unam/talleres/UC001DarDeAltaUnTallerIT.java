@@ -3,6 +3,7 @@ package edu.unam.talleres;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -50,6 +51,9 @@ class UC001DarDeAltaUnTallerIT {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private Clock reloj;
+
     private BrowserContext contexto;
 
     private Page pagina;
@@ -84,24 +88,30 @@ class UC001DarDeAltaUnTallerIT {
     }
 
     @Test
-    @UseCase(id = "UC-001", businessRules = { "BR-001", "BR-002", "BR-003" })
+    @UseCase(id = "UC-001", businessRules = { "BR-001", "BR-002", "BR-003", "BR-004" })
     void daDeAltaUnTallerYLoConfirma() {
-        LocalDate fecha = LocalDate.now().plusDays(7);
+        LocalDate limite = LocalDate.now(reloj).plusDays(7);
+        LocalDate inicio = LocalDate.now(reloj).plusDays(10);
 
         abrirElAlta();
-        completar("Taller de cerámica", fecha, "20");
+        completar("Taller de cerámica", limite, inicio, "20");
         confirmarElAlta();
 
         assertThat(pagina.getByText("Taller dado de alta.")).isVisible();
         assertThat(pagina.getByLabel("Nombre")).isEmpty();
-        assertThat(pagina.getByLabel("Fecha")).isEmpty();
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).isEmpty();
+        assertThat(pagina.getByLabel("Fecha de inicio")).isEmpty();
         assertThat(pagina.getByLabel("Cupo")).isEmpty();
 
         List<Taller> guardados = talleres.findAll();
         assertEquals(1, guardados.size());
         assertEquals(PREFIJO + "Taller de cerámica", guardados.getFirst().getNombre());
-        Map<String, Object> fila = jdbc.queryForMap("select fecha, cupo from taller");
-        assertEquals(fecha, aFecha(fila.get("fecha")));
+        Map<String, Object> fila = jdbc.queryForMap(
+                "select fecha_alta, fecha_limite, fecha_inicio, cupo from taller");
+        // ADR-009: la fecha de alta la registra el sistema con el reloj inyectado.
+        assertEquals(LocalDate.now(reloj), aFecha(fila.get("fecha_alta")));
+        assertEquals(limite, aFecha(fila.get("fecha_limite")));
+        assertEquals(inicio, aFecha(fila.get("fecha_inicio")));
         assertEquals(20, ((Number) fila.get("cupo")).intValue());
 
         // UC-001 BR-003: el taller nace abierto y puede recibir inscripciones.
@@ -113,16 +123,18 @@ class UC001DarDeAltaUnTallerIT {
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-002" })
     void conDatosInvalidosMuestraElMensajeYConservaLosDatos() {
-        LocalDate fecha = LocalDate.now().plusDays(7);
+        LocalDate limite = LocalDate.now(reloj).plusDays(7);
+        LocalDate inicio = LocalDate.now(reloj).plusDays(10);
 
         abrirElAlta();
-        completar("Taller de cerámica", fecha, "0");
+        completar("Taller de cerámica", limite, inicio, "0");
         confirmarElAlta();
 
         assertThat(pagina.getByText(
                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")).isVisible();
         assertThat(pagina.getByLabel("Nombre")).hasValue(PREFIJO + "Taller de cerámica");
-        assertThat(pagina.getByLabel("Fecha")).hasValue(fecha.format(FORMATO_FECHA));
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).hasValue(limite.format(FORMATO_FECHA));
+        assertThat(pagina.getByLabel("Fecha de inicio")).hasValue(inicio.format(FORMATO_FECHA));
         assertThat(pagina.getByLabel("Cupo")).hasValue("0");
 
         assertEquals(0, talleres.count());
@@ -132,7 +144,8 @@ class UC001DarDeAltaUnTallerIT {
     @UseCase(id = "UC-001", scenario = "A2: El bedel abandona el alta")
     void abandonarElAltaDescartaLosDatos() {
         abrirElAlta();
-        completar("Taller de cerámica", LocalDate.now().plusDays(7), "20");
+        completar("Taller de cerámica", LocalDate.now(reloj).plusDays(7),
+                LocalDate.now(reloj).plusDays(10), "20");
 
         pagina.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Inicio")).click();
         assertThat(pagina.getByRole(AriaRole.HEADING,
@@ -140,7 +153,8 @@ class UC001DarDeAltaUnTallerIT {
 
         pagina.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Dar de alta un taller")).click();
         assertThat(pagina.getByLabel("Nombre")).isEmpty();
-        assertThat(pagina.getByLabel("Fecha")).isEmpty();
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).isEmpty();
+        assertThat(pagina.getByLabel("Fecha de inicio")).isEmpty();
         assertThat(pagina.getByLabel("Cupo")).isEmpty();
 
         assertEquals(0, talleres.count());
@@ -153,9 +167,10 @@ class UC001DarDeAltaUnTallerIT {
                 new Page.GetByRoleOptions().setName("Dar de alta un taller"))).isVisible();
     }
 
-    private void completar(String nombre, LocalDate fecha, String cupo) {
+    private void completar(String nombre, LocalDate limite, LocalDate inicio, String cupo) {
         pagina.getByLabel("Nombre").fill(PREFIJO + nombre);
-        pagina.getByLabel("Fecha").fill(fecha.format(FORMATO_FECHA));
+        pagina.getByLabel("Fecha límite de inscripción").fill(limite.format(FORMATO_FECHA));
+        pagina.getByLabel("Fecha de inicio").fill(inicio.format(FORMATO_FECHA));
         pagina.getByLabel("Cupo").fill(cupo);
     }
 

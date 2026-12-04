@@ -1,5 +1,6 @@
 package edu.unam.talleres.service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 
 import edu.unam.talleres.model.Taller;
@@ -12,12 +13,18 @@ public class TallerService {
 
     private final TallerRepository talleres;
 
-    public TallerService(TallerRepository talleres) {
+    private final Clock reloj;
+
+    public TallerService(TallerRepository talleres, Clock reloj) {
         this.talleres = talleres;
+        this.reloj = reloj;
     }
 
     @Transactional
-    public void darDeAlta(String nombre, LocalDate fecha, int cupo) {
-        talleres.save(new Taller(nombre, fecha, cupo));
+    public void darDeAlta(String nombre, LocalDate fechaLimite, LocalDate fechaInicio, int cupo) {
+        // ADR-009: la fecha de alta se obtiene del reloj inyectado, nunca de
+        // LocalDate.now() dentro de la entidad.
+        LocalDate hoy = LocalDate.now(reloj);
+        talleres.save(new Taller(nombre, hoy, fechaLimite, fechaInicio, cupo));
     }
 }
