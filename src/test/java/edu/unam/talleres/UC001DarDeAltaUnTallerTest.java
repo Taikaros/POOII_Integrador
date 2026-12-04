@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
@@ -43,23 +44,32 @@ class UC001DarDeAltaUnTallerTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private Clock reloj;
+
     @Test
-    @UseCase(id = "UC-001", businessRules = { "BR-001", "BR-002", "BR-003" })
+    @UseCase(id = "UC-001", businessRules = { "BR-001", "BR-002", "BR-003", "BR-004" })
     void daDeAltaUnTallerYLoConfirma() throws Exception {
-        LocalDate fecha = LocalDate.now().plusDays(7);
+        LocalDate limite = limite();
+        LocalDate inicio = inicio();
 
         mvc.perform(post("/talleres")
                         .param("nombre", "Taller de cerámica")
-                        .param("fecha", texto(fecha))
+                        .param("fechaLimite", texto(limite))
+                        .param("fechaInicio", texto(inicio))
                         .param("cupo", "20"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/talleres/nuevo"))
                 .andExpect(flash().attribute("mensaje", "Taller dado de alta."));
 
         assertThat(talleres.count()).isEqualTo(1);
-        Map<String, Object> fila = jdbc.queryForMap("select nombre, fecha, cupo from taller");
+        Map<String, Object> fila = jdbc.queryForMap(
+                "select nombre, fecha_alta, fecha_limite, fecha_inicio, cupo from taller");
         assertThat(fila.get("nombre")).isEqualTo("Taller de cerámica");
-        assertThat(aFecha(fila.get("fecha"))).isEqualTo(fecha);
+        // ADR-009: la fecha de alta la calcula el servicio con el reloj inyectado.
+        assertThat(aFecha(fila.get("fecha_alta"))).isEqualTo(LocalDate.now(reloj));
+        assertThat(aFecha(fila.get("fecha_limite"))).isEqualTo(limite);
+        assertThat(aFecha(fila.get("fecha_inicio"))).isEqualTo(inicio);
         assertThat(((Number) fila.get("cupo")).intValue()).isEqualTo(20);
     }
 
@@ -68,12 +78,14 @@ class UC001DarDeAltaUnTallerTest {
     void elTallerNaceAbiertoYPuedeRecibirInscripciones() throws Exception {
         mvc.perform(post("/talleres")
                         .param("nombre", "Taller de cerámica")
-                        .param("fecha", texto(LocalDate.now().plusDays(7)))
+                        .param("fechaLimite", texto(limite()))
+                        .param("fechaInicio", texto(inicio()))
                         .param("cupo", "20"))
                 .andExpect(redirectedUrl("/talleres/nuevo"));
 
         Taller taller = talleres.findAll().getFirst();
-        Inscripcion inscripcion = taller.inscribir("Ana Pérez", "30111222", 0, false);
+        assertThat(taller.estaAbierta(LocalDate.now(reloj))).isTrue();
+        Inscripcion inscripcion = taller.inscribir("Ana Pérez", "30111222", 0, false, LocalDate.now(reloj));
 
         assertThat(inscripcion).isNotNull();
     }
@@ -81,17 +93,21 @@ class UC001DarDeAltaUnTallerTest {
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
     void sinNombreMuestraElMensajeYNoCreaElTaller() throws Exception {
-        talleres.save(new Taller("Taller existente", LocalDate.now().plusDays(3), 5));
-        String fecha = texto(LocalDate.now().plusDays(7));
+        LocalDate hoy = LocalDate.now(reloj);
+        talleres.save(new Taller("Taller existente", hoy, hoy.plusDays(3), hoy.plusDays(5), 5));
+        String limite = texto(limite());
+        String inicio = texto(inicio());
 
         mvc.perform(post("/talleres")
                         .param("nombre", "   ")
-                        .param("fecha", fecha)
+                        .param("fechaLimite", limite)
+                        .param("fechaInicio", inicio)
                         .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        new FormularioAltaTaller("   ", fecha, "10", "El nombre es obligatorio.", null)));
+                        new FormularioAltaTaller("   ", limite, inicio, "10",
+                                "El nombre es obligatorio.", null)));
 
         assertThat(talleres.count()).isEqualTo(1);
         assertThat(talleres.findAll().getFirst().getNombre()).isEqualTo("Taller existente");
@@ -99,16 +115,38 @@ class UC001DarDeAltaUnTallerTest {
 
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
-    void sinFechaMuestraElMensajeYNoCreaElTaller() throws Exception {
+    void sinFechaLimiteMuestraElMensajeYNoCreaElTaller() throws Exception {
+        String inicio = texto(inicio());
+
         mvc.perform(post("/talleres")
                         .param("nombre", "Taller de cerámica")
-                        .param("fecha", "")
+                        .param("fechaLimite", "")
+                        .param("fechaInicio", inicio)
                         .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        new FormularioAltaTaller("Taller de cerámica", "", "10",
-                                "La fecha se carga con formato dd/mm/aaaa.", null)));
+                        new FormularioAltaTaller("Taller de cerámica", "", inicio, "10",
+                                "La fecha límite de inscripción se carga con formato dd/mm/aaaa.", null)));
+
+        assertThat(talleres.count()).isZero();
+    }
+
+    @Test
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
+    void sinFechaDeInicioMuestraElMensajeYNoCreaElTaller() throws Exception {
+        String limite = texto(limite());
+
+        mvc.perform(post("/talleres")
+                        .param("nombre", "Taller de cerámica")
+                        .param("fechaLimite", limite)
+                        .param("fechaInicio", "")
+                        .param("cupo", "10"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("alta/formulario"))
+                .andExpect(model().attribute("formulario",
+                        new FormularioAltaTaller("Taller de cerámica", limite, "", "10",
+                                "La fecha de inicio se carga con formato dd/mm/aaaa.", null)));
 
         assertThat(talleres.count()).isZero();
     }
@@ -116,35 +154,58 @@ class UC001DarDeAltaUnTallerTest {
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
     void fechaConFormatoInvalidoMuestraElMensajeYNoCreaElTaller() throws Exception {
-        String fecha = "31/02/2027";
+        String limite = "31/02/2027";
 
         mvc.perform(post("/talleres")
                         .param("nombre", "Taller de cerámica")
-                        .param("fecha", fecha)
+                        .param("fechaLimite", limite)
+                        .param("fechaInicio", texto(inicio()))
                         .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        new FormularioAltaTaller("Taller de cerámica", fecha, "10",
-                                "La fecha se carga con formato dd/mm/aaaa.", null)));
+                        new FormularioAltaTaller("Taller de cerámica", limite, texto(inicio()), "10",
+                                "La fecha límite de inscripción se carga con formato dd/mm/aaaa.", null)));
 
         assertThat(talleres.count()).isZero();
     }
 
     @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
-    void fechaNoPosteriorAHoyMuestraElMensajeYNoCreaElTaller() throws Exception {
-        String fecha = texto(LocalDate.now());
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-004" })
+    void fechaLimiteNoPosteriorAFechaDeAltaMuestraElMensajeYNoCreaElTaller() throws Exception {
+        String limite = texto(LocalDate.now(reloj));
 
         mvc.perform(post("/talleres")
                         .param("nombre", "Taller de cerámica")
-                        .param("fecha", fecha)
+                        .param("fechaLimite", limite)
+                        .param("fechaInicio", texto(inicio()))
                         .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        new FormularioAltaTaller("Taller de cerámica", fecha, "10",
-                                "La fecha debe ser posterior a la fecha actual.", null)));
+                        new FormularioAltaTaller("Taller de cerámica", limite, texto(inicio()), "10",
+                                "La fecha límite de inscripción debe ser posterior a la fecha de alta.", null)));
+
+        assertThat(talleres.count()).isZero();
+    }
+
+    @Test
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-004" })
+    void fechaDeInicioAnteriorAFechaLimiteMuestraElMensajeYNoCreaElTaller() throws Exception {
+        LocalDate limite = limite();
+        String inicio = texto(limite.minusDays(2));
+
+        mvc.perform(post("/talleres")
+                        .param("nombre", "Taller de cerámica")
+                        .param("fechaLimite", texto(limite))
+                        .param("fechaInicio", inicio)
+                        .param("cupo", "10"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("alta/formulario"))
+                .andExpect(model().attribute("formulario",
+                        new FormularioAltaTaller("Taller de cerámica", texto(limite), inicio, "10",
+                                "La fecha de inicio debe ser posterior o igual a la fecha límite de inscripción.",
+                                null)));
 
         assertThat(talleres.count()).isZero();
     }
@@ -152,16 +213,17 @@ class UC001DarDeAltaUnTallerTest {
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-002" })
     void cupoNoEnteroMuestraElMensajeYNoCreaElTaller() throws Exception {
-        String fecha = texto(LocalDate.now().plusDays(7));
+        String limite = texto(limite());
 
         mvc.perform(post("/talleres")
                         .param("nombre", "Taller de cerámica")
-                        .param("fecha", fecha)
+                        .param("fechaLimite", limite)
+                        .param("fechaInicio", texto(inicio()))
                         .param("cupo", "diez"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        new FormularioAltaTaller("Taller de cerámica", fecha, "diez",
+                        new FormularioAltaTaller("Taller de cerámica", limite, texto(inicio()), "diez",
                                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien.", null)));
 
         assertThat(talleres.count()).isZero();
@@ -171,16 +233,17 @@ class UC001DarDeAltaUnTallerTest {
     @ValueSource(strings = { "0", "101" })
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-002" })
     void cupoFueraDeRangoMuestraElMensajeYNoCreaElTaller(String cupo) throws Exception {
-        String fecha = texto(LocalDate.now().plusDays(7));
+        String limite = texto(limite());
 
         mvc.perform(post("/talleres")
                         .param("nombre", "Taller de cerámica")
-                        .param("fecha", fecha)
+                        .param("fechaLimite", limite)
+                        .param("fechaInicio", texto(inicio()))
                         .param("cupo", cupo))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        new FormularioAltaTaller("Taller de cerámica", fecha, cupo,
+                        new FormularioAltaTaller("Taller de cerámica", limite, texto(inicio()), cupo,
                                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien.", null)));
 
         assertThat(talleres.count()).isZero();
@@ -195,6 +258,14 @@ class UC001DarDeAltaUnTallerTest {
                 .andExpect(model().attribute("formulario", FormularioAltaTaller.vacio()));
 
         assertThat(talleres.count()).isZero();
+    }
+
+    private LocalDate limite() {
+        return LocalDate.now(reloj).plusDays(7);
+    }
+
+    private LocalDate inicio() {
+        return LocalDate.now(reloj).plusDays(10);
     }
 
     private static String texto(LocalDate fecha) {

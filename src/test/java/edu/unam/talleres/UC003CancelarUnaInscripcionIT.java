@@ -84,7 +84,7 @@ class UC003CancelarUnaInscripcionIT {
     @Test
     @UseCase(id = "UC-003", businessRules = { "BR-001", "BR-002", "BR-003" })
     void cancelaUnaInscripcionYLoConfirma() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
         Inscripcion inscripcion = inscripciones.save(new Inscripcion(taller, "Ana Pérez", "30111222"));
 
         abrirLaCancelacion();
@@ -105,7 +105,7 @@ class UC003CancelarUnaInscripcionIT {
     @Test
     @UseCase(id = "UC-003", scenario = "A2: El bedel abandona la cancelación")
     void abandonarLaCancelacionDescartaLaOperacion() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
         inscripciones.save(new Inscripcion(taller, "Ana Pérez", "30111222"));
 
         abrirLaCancelacion();
@@ -116,6 +116,11 @@ class UC003CancelarUnaInscripcionIT {
 
         Map<String, Object> fila = jdbc.queryForMap("select estado from inscripcion");
         assertEquals(Inscripcion.VIGENTE.name(), fila.get("estado"));
+    }
+
+    private Taller taller(String nombre, int cupo) {
+        LocalDate hoy = LocalDate.now();
+        return talleres.save(new Taller(nombre, hoy, hoy.plusDays(7), hoy.plusDays(10), cupo));
     }
 
     private void abrirLaCancelacion() {

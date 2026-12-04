@@ -3,6 +3,7 @@ package edu.unam.talleres;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +49,9 @@ class UC002InscribirUnParticipanteIT {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private Clock reloj;
+
     private BrowserContext contexto;
 
     private Page pagina;
@@ -84,7 +88,7 @@ class UC002InscribirUnParticipanteIT {
     @Test
     @UseCase(id = "UC-002", businessRules = { "BR-001", "BR-004" })
     void inscribeUnParticipanteYLoConfirma() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
 
         abrirLaInscripcion();
         seleccionarTaller(taller.getNombre());
@@ -122,7 +126,7 @@ class UC002InscribirUnParticipanteIT {
     @Test
     @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
     void sinNombreMuestraElMensajeYNoInscribe() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
 
         abrirLaInscripcion();
         seleccionarTaller(taller.getNombre());
@@ -138,7 +142,7 @@ class UC002InscribirUnParticipanteIT {
     @Test
     @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
     void sinDocumentoMuestraElMensajeYNoInscribe() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
 
         abrirLaInscripcion();
         seleccionarTaller(taller.getNombre());
@@ -154,7 +158,7 @@ class UC002InscribirUnParticipanteIT {
     @Test
     @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = { "BR-002" })
     void conCupoCompletoMuestraElMensajeYNoInscribe() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 1));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 1);
         inscripciones.save(new Inscripcion(taller, "Ana Pérez", "30111222"));
 
         abrirLaInscripcion();
@@ -169,7 +173,7 @@ class UC002InscribirUnParticipanteIT {
     @Test
     @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto", businessRules = { "BR-003" })
     void conDocumentoYaInscriptoMuestraElMensajeYNoInscribe() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
         inscripciones.save(new Inscripcion(taller, "Ana Pérez", "30111222"));
 
         abrirLaInscripcion();
@@ -184,7 +188,7 @@ class UC002InscribirUnParticipanteIT {
     @Test
     @UseCase(id = "UC-002", scenario = "A5: El bedel abandona la inscripción")
     void abandonarLaInscripcionDescartaLosDatos() {
-        talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        taller(PREFIJO + "Taller de cerámica", 20);
 
         abrirLaInscripcion();
         completar("Ana Pérez", "30111222");
@@ -198,6 +202,25 @@ class UC002InscribirUnParticipanteIT {
         assertThat(pagina.getByLabel("Documento")).isEmpty();
 
         assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: Plazo de inscripción vencido", businessRules = { "BR-005", "BR-006" })
+    void unTallerConPlazoVencidoNoSeOfrece() {
+        LocalDate hoy = LocalDate.now(reloj);
+        Taller cerrado = talleres.save(new Taller(PREFIJO + "Taller de música",
+                hoy.minusDays(5), hoy.minusDays(1), hoy.plusDays(1), 20));
+
+        abrirLaInscripcion();
+
+        assertThat(pagina.getByRole(AriaRole.OPTION,
+                new Page.GetByRoleOptions().setName(cerrado.getNombre()))).hasCount(0);
+        assertEquals(0, inscripciones.count());
+    }
+
+    private Taller taller(String nombre, int cupo) {
+        LocalDate hoy = LocalDate.now(reloj);
+        return talleres.save(new Taller(nombre, hoy, hoy.plusDays(7), hoy.plusDays(10), cupo));
     }
 
     private void abrirLaInscripcion() {

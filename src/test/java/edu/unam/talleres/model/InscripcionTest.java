@@ -87,7 +87,8 @@ class InscripcionTest {
     }
 
     private static Taller taller() {
-        return new Taller("Taller de cerámica", LocalDate.now().plusDays(7), 10);
+        LocalDate hoy = LocalDate.of(2026, 12, 3);
+        return new Taller("Taller de cerámica", hoy, hoy.plusDays(7), hoy.plusDays(10), 10);
     }
 
     private static Object estado(Inscripcion inscripcion) {

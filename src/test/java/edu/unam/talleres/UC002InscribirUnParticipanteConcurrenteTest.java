@@ -2,6 +2,7 @@ package edu.unam.talleres;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -65,6 +66,9 @@ class UC002InscribirUnParticipanteConcurrenteTest {
     @Autowired
     private BarreraDeCarga barrera;
 
+    @Autowired
+    private Clock reloj;
+
     @BeforeEach
     @AfterEach
     void limpiar() {
@@ -118,7 +122,8 @@ class UC002InscribirUnParticipanteConcurrenteTest {
 
     private Long crearTaller(int cupo) {
         return new TransactionTemplate(transacciones).execute(estado -> {
-            Taller taller = new Taller("Taller de cerámica", LocalDate.now().plusDays(7), cupo);
+            LocalDate hoy = LocalDate.now(reloj);
+            Taller taller = new Taller("Taller de cerámica", hoy, hoy.plusDays(7), hoy.plusDays(10), cupo);
             em.persist(taller);
             return taller.getId();
         });

@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,9 @@ class UC002InscribirUnParticipanteTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private Clock reloj;
+
     @Test
     @UseCase(id = "UC-002", businessRules = { "BR-001", "BR-004" })
     void inscribeUnParticipanteYLoConfirma() throws Exception {
@@ -69,10 +73,11 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002")
+    @UseCase(id = "UC-002", businessRules = { "BR-006" })
     void elFormularioMuestraLosTalleresAbiertos() throws Exception {
         Taller primero = taller("Taller de cerámica", 20);
         Taller segundo = taller("Taller de teatro", 10);
+        tallerCerrado("Taller de música", 20);
 
         MvcResult resultado = mvc.perform(get("/inscripciones/nueva"))
                 .andExpect(status().isOk())
@@ -87,6 +92,24 @@ class UC002InscribirUnParticipanteTest {
         assertThat(formulario.documento()).isEmpty();
         assertThat(formulario.tallerId()).isEmpty();
         assertThat(formulario.error()).isNull();
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: Plazo de inscripción vencido", businessRules = { "BR-005", "BR-006" })
+    void conPlazoVencidoMuestraElMensajeYNoInscribe() throws Exception {
+        Taller cerrado = tallerCerrado("Taller de música", 20);
+
+        mvc.perform(post("/inscripciones")
+                        .param("tallerId", cerrado.getId().toString())
+                        .param("nombre", "Ana Pérez")
+                        .param("documento", "30111222"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(model().attribute("formulario",
+                        new FormularioInscripcion(List.of(), cerrado.getId().toString(), "Ana Pérez",
+                                "30111222", "El plazo de inscripción del taller ya venció.", null)));
+
+        assertThat(inscripciones.count()).isZero();
     }
 
     @Test
@@ -257,7 +280,13 @@ class UC002InscribirUnParticipanteTest {
     }
 
     private Taller taller(String nombre, int cupo) {
-        return talleres.save(new Taller(nombre, LocalDate.now().plusDays(7), cupo));
+        LocalDate hoy = LocalDate.now(reloj);
+        return talleres.save(new Taller(nombre, hoy, hoy.plusDays(7), hoy.plusDays(10), cupo));
+    }
+
+    private Taller tallerCerrado(String nombre, int cupo) {
+        LocalDate hoy = LocalDate.now(reloj);
+        return talleres.save(new Taller(nombre, hoy.minusDays(5), hoy.minusDays(1), hoy.plusDays(1), cupo));
     }
 
     private static List<TallerOpcion> opciones(Taller taller) {

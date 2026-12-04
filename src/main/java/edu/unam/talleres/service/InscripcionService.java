@@ -1,5 +1,7 @@
 package edu.unam.talleres.service;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 import edu.unam.talleres.dto.TallerOpcion;
@@ -25,16 +27,22 @@ public class InscripcionService {
 
     private final EntityManager entityManager;
 
+    private final Clock reloj;
+
     public InscripcionService(TallerRepository talleres, InscripcionRepository inscripciones,
-            EntityManager entityManager) {
+            EntityManager entityManager, Clock reloj) {
         this.talleres = talleres;
         this.inscripciones = inscripciones;
         this.entityManager = entityManager;
+        this.reloj = reloj;
     }
 
     @Transactional(readOnly = true)
     public List<TallerOpcion> talleres() {
+        // UC-002 BR-006: solo se ofrecen talleres con la inscripción abierta.
+        LocalDate hoy = LocalDate.now(reloj);
         return talleres.findAllByOrderByIdAsc().stream()
+                .filter(taller -> taller.estaAbierta(hoy))
                 .map(taller -> new TallerOpcion(taller.getId(), taller.getNombre()))
                 .toList();
     }
@@ -51,7 +59,9 @@ public class InscripcionService {
         long vigentes = inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE);
         boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
                 .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, Inscripcion.VIGENTE);
-        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
+        // UC-002 BR-005: el plazo se evalúa con el reloj inyectado.
+        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado,
+                LocalDate.now(reloj)));
         try {
             // ADR-008: el incremento de versión del bloqueo optimista se resuelve en
             // beforeTransactionCompletion, no en flush. Se fuerza aquí, dentro de la

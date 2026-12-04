@@ -78,8 +78,8 @@ class UC004ConsultarInscriptosIT {
     @Test
     @UseCase(id = "UC-004", businessRules = { "BR-001", "BR-002" })
     void muestraInscriptosVigentesDelTallerElegido() {
-        Taller ceramica = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
-        Taller teatro = talleres.save(new Taller(PREFIJO + "Taller de teatro", LocalDate.now().plusDays(7), 10));
+        Taller ceramica = taller(PREFIJO + "Taller de cerámica", 20);
+        Taller teatro = taller(PREFIJO + "Taller de teatro", 10);
         inscripciones.save(new Inscripcion(ceramica, "Ana Pérez", "30111222"));
         inscripciones.save(new Inscripcion(ceramica, "Beto Gómez", "30222333"));
         inscripciones.save(new Inscripcion(teatro, "Carla Díaz", "30333444"));
@@ -105,7 +105,7 @@ class UC004ConsultarInscriptosIT {
     @Test
     @UseCase(id = "UC-004", scenario = "A1: Taller sin inscriptos vigentes", businessRules = { "BR-001" })
     void tallerSinInscriptosVigentesMuestraElMensaje() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
         Inscripcion cancelada = new Inscripcion(taller, "Diego López", "30444555");
         cancelada.cancelar();
         inscripciones.save(cancelada);
@@ -123,7 +123,7 @@ class UC004ConsultarInscriptosIT {
     @Test
     @UseCase(id = "UC-004", scenario = "A2: El bedel abandona la consulta")
     void abandonarLaConsultaDescartaLaOperacion() {
-        Taller taller = talleres.save(new Taller(PREFIJO + "Taller de cerámica", LocalDate.now().plusDays(7), 20));
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
         inscripciones.save(new Inscripcion(taller, "Ana Pérez", "30111222"));
 
         abrirLaConsulta();
@@ -134,6 +134,11 @@ class UC004ConsultarInscriptosIT {
 
         assertEquals(1, talleres.count());
         assertEquals(1, inscripciones.count());
+    }
+
+    private Taller taller(String nombre, int cupo) {
+        LocalDate hoy = LocalDate.now();
+        return talleres.save(new Taller(nombre, hoy, hoy.plusDays(7), hoy.plusDays(10), cupo));
     }
 
     private void abrirLaConsulta() {

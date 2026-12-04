@@ -1,0 +1,10 @@
+Comando: /implement Parte 4: fecha de alta, fecha límite de inscripción y reloj inyectado
+Modelo: opencode/big-pickle
+Inicio: 2026-12-03 21:04:32
+Fin: 2026-12-03 21:13:40  código de salida: 0
+Sesión: ses_dc1b53de7ffezXiDboDdLVBlbd
+
+Implementa la Parte 4 del Integrador: Taller con fecha de alta, fecha límite de
+inscripción y fecha de inicio (fechaAlta < fechaLimite <= fechaInicio), Clock
+inyectado en America/Argentina/Buenos_Aires (ADR-009), migración V003, filtro de
+talleres abiertos en UC-002 y actualización de pruebas y documentación.
