@@ -46,6 +46,7 @@ Las decisiones vigentes están documentadas en `docs/adr/`:
 - **ADR-008:** El conflicto de concurrencia se traduce a una excepción de dominio (`ConflictoDeConcurrenciaException`).
 - **ADR-009:** El reloj se inyecta y las fechas se calculan en `America/Argentina/Buenos_Aires`.
 - **ADR-010:** El cierre de inscripciones es un estado explícito del taller (`EstadoTaller`).
+- **ADR-011:** El cierre de inscripciones ocupa `/talleres/cerrar` en la barra lateral.
 
 ## Patrones y decisiones de diseño
 
