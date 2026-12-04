@@ -5,7 +5,7 @@
 **Use Case ID:** UC-005  
 **Use Case Name:** Cerrar la inscripción de un taller  
 **Primary Actor:** Bedel  
-**Goal:** Cerrar las inscripciones de un taller antes de la fecha límite para que no reciba nuevas inscripciones  
+**Goal:** Cerrar las inscripciones de un taller mientras la fecha límite de inscripción no haya vencido para que no reciba nuevas inscripciones  
 **Trigger:** El bedel decide cerrar las inscripciones de un taller  
 **Status:** Approved  
 
@@ -18,26 +18,26 @@
 ## Main Success Scenario
 
 1. El bedel solicita cerrar las inscripciones de un taller.
-2. El sistema muestra los talleres con inscripción abierta.
+2. El sistema muestra los talleres con las inscripciones abiertas.
 3. El bedel elige el taller y confirma el cierre.
-4. El sistema deja el taller en estado cerrado y muestra la confirmación.
+4. El sistema cierra las inscripciones del taller, lo deja en estado cerrado y muestra la confirmación.
 
 ## Alternative Flows
 
-### A1: No hay talleres con inscripción abierta
+### A1: No hay talleres con las inscripciones abiertas
 
 **Trigger:** Ningún taller tiene las inscripciones abiertas (step 2)  
 **Flow:**
 
-1. El sistema muestra un mensaje en español que indica que no hay talleres con inscripción abierta.
+1. El sistema muestra un mensaje en español que indica que no hay talleres con las inscripciones abiertas.
 2. Use case ends.
 
-### A2: El taller ya no está abierto
+### A2: El taller ya está cerrado
 
-**Trigger:** El taller elegido ya está cerrado o su fecha límite de inscripción venció (step 4)  
+**Trigger:** El taller elegido ya tiene las inscripciones cerradas al confirmar (step 4)  
 **Flow:**
 
-1. El sistema muestra un mensaje en español que indica que el taller ya no tiene las inscripciones abiertas.
+1. El sistema muestra un mensaje en español que indica que las inscripciones del taller ya están cerradas.
 2. Use case ends.
 
 ### A3: El taller cambió durante la confirmación
@@ -48,7 +48,15 @@
 1. El sistema muestra un mensaje en español que indica que el taller cambió y las inscripciones no se cerraron.
 2. Use case ends.
 
-### A4: El bedel abandona el cierre
+### A4: El plazo de inscripción venció
+
+**Trigger:** La fecha límite de inscripción del taller vence antes de que el bedel confirme el cierre (step 4)  
+**Flow:**
+
+1. El sistema muestra un mensaje en español que indica que el plazo de inscripción del taller ya venció.
+2. Use case ends.
+
+### A5: El bedel abandona el cierre
 
 **Trigger:** El bedel decide no cerrar las inscripciones de ningún taller (step 3)  
 **Flow:**
@@ -61,19 +69,19 @@
 ### Success Postconditions
 
 - El taller queda en estado cerrado.
-- El taller no recibe nuevas inscripciones.
+- El taller no recibe nuevas inscripciones aunque la fecha límite de inscripción no haya vencido.
 - Las inscripciones vigentes y la fecha límite de inscripción del taller no cambian.
 
 ### Failure Postconditions
 
 - Ningún taller cambia de estado.
-- Las inscripciones vigentes existentes no se modifican.
+- Las inscripciones vigentes y la fecha límite de inscripción de los talleres existentes no se modifican.
 
 ## Business Rules
 
 ### BR-001: Talleres que se pueden cerrar
 
-Solo se cierran talleres con las inscripciones abiertas: estado abierto y fecha límite de inscripción no vencida.
+Solo se cierran talleres con las inscripciones abiertas: estado abierto y fecha límite de inscripción no vencida. El cierre se admite hasta la fecha límite inclusive.
 
 ### BR-002: Cierre definitivo
 
