@@ -11,4 +11,4 @@
 | Inscripción | Vínculo entre un participante y un taller. Es vigente hasta que se cancela; cancelada queda como constancia sin vigencia. | Anotación, Registro, Reserva |
 | Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |
 | Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |
-| Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller antes de la fecha límite de inscripción. Es definitivo: el taller cerrado no vuelve a abrirse ni recibe inscripciones. | Clausura, Suspensión |
+| Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller mientras la fecha límite de inscripción no haya vencido. Es definitivo: el taller cerrado no vuelve a abrirse ni recibe inscripciones. | Clausura, Suspensión |
