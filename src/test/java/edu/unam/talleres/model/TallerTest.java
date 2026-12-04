@@ -61,7 +61,8 @@ class TallerTest {
                 .isInstanceOf(TallerException.class)
                 .hasMessage("La fecha límite de inscripción debe ser posterior a la fecha de alta.");
 
-        assertThatThrownBy(() -> new Taller("Taller de cerámica", HOY, HOY.minusDays(1), INICIO, 10))
+        LocalDate limiteAnterior = HOY.minusDays(1);
+        assertThatThrownBy(() -> new Taller("Taller de cerámica", HOY, limiteAnterior, INICIO, 10))
                 .isInstanceOf(TallerException.class)
                 .hasMessage("La fecha límite de inscripción debe ser posterior a la fecha de alta.");
     }
@@ -69,7 +70,8 @@ class TallerTest {
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-004" })
     void rechazaFechaDeInicioAnteriorAFechaLimite() {
-        assertThatThrownBy(() -> new Taller("Taller de cerámica", HOY, LIMITE, LIMITE.minusDays(1), 10))
+        LocalDate inicioAnterior = LIMITE.minusDays(1);
+        assertThatThrownBy(() -> new Taller("Taller de cerámica", HOY, LIMITE, inicioAnterior, 10))
                 .isInstanceOf(TallerException.class)
                 .hasMessage("La fecha de inicio debe ser posterior o igual a la fecha límite de inscripción.");
     }
@@ -168,7 +170,8 @@ class TallerTest {
     void rechazaInscripcionDespuesDeLaFechaLimite() {
         Taller taller = taller(10);
 
-        assertThatThrownBy(() -> taller.inscribir("Ana Pérez", "30111222", 0, false, LIMITE.plusDays(1)))
+        LocalDate fueraDePlazo = LIMITE.plusDays(1);
+        assertThatThrownBy(() -> taller.inscribir("Ana Pérez", "30111222", 0, false, fueraDePlazo))
                 .isInstanceOf(InscripcionException.class)
                 .hasMessage("El plazo de inscripción del taller ya venció.");
     }
