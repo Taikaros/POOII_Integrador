@@ -1,0 +1,48 @@
+Comando: /playwright-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-03 23:20:27
+Fin: 2026-12-03 23:23:24  código de salida: 0
+
+[skill]  -> completed
+[read]  -> error
+[shell] ls docs/use_cases/ && ls src/test/java -R | head -50 -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ls src/main/java/edu/unam/talleres/controller src/main/resources/templates src/main/java/edu/unam/talleres/service src/main/java/edu/unam/talleres/dto src/main/java/edu/unam/talleres/model -> completed
+[shell] cat src/main/java/edu/unam/talleres/service/InscripcionService.java src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java -> completed
+[shell] find src/main -name "*.jte" -o -name "*.html" | head -30; cat src/main/java/edu/unam/talleres/controller/InscripcionController.java -> completed
+[shell] cat src/main/jte/inscribir/formulario.jte src/main/jte/inicio/principal.jte src/main/java/edu/unam/talleres/controller/InicioController.java -> completed
+[shell] cat src/main/java/edu/unam/talleres/model/Taller.java src/main/java/edu/unam/talleres/model/Inscripcion.java -> completed
+[shell] grep -rn "Clock" src/main/java src/test/java | head -20; cat src/test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerIT.java -> completed
+[edit]  -> completed
+[shell] git status --short && git branch --show-current -> completed
+[shell] grep -n "playwright" -i pom.xml; grep -n "Playwright" -i README.md | head -> completed
+[shell] cat registro/037-playwright-test-UC-002.txt; ls registro | tail -10; sed -n '1,80p' ejecutar.sh -> completed
+[shell] ./mvnw -q -Dtest=UC002InscribirUnParticipanteIT test 2>&1 | tail -60 -> completed
+[shell] echo "JAVA_HOME=$JAVA_HOME"; java -version 2>&1; ls /usr/lib/jvm 2>/dev/null; which -a javac mvn 2>/dev/null; ls ~/.sdkman/candidates/java 2>/dev/null -> completed
+[shell] ls /usr/lib/jvm/java-25-openjdk/bin | head; /usr/lib/jvm/java-25-openjdk/bin/javac -version -> completed
+[shell] for d in /usr/lib/jvm/*; do echo "$d"; ls "$d/bin" 2>/dev/null | grep -c javac; done; ls /usr/lib/jvm/java-27-openjdk/bin 2>/dev/null | head -> completed
+[shell] grep -n "java.version\|<release>\|maven.compiler" pom.xml | head -> completed
+[shell] JAVA_HOME=/usr/lib/jvm/java-27-openjdk PATH=/usr/lib/jvm/java-27-openjdk/bin:$PATH ./mvnw -q -Dtest=UC002InscribirUnParticipanteIT test 2>&1 | tail -60 -> completed
+[shell] cat target/surefire-reports/edu.unam.talleres.UC002InscribirUnParticipanteIT.txt -> completed
+[shell] git diff --stat && git diff src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java | head -100 -> completed
+[shell] head -40 src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java; grep -n "class\|@Test\|void " src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java | head -> completed
+Actualicé la prueba de navegador de UC-002.
+
+**Archivo:** `src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java`
+
+**Qué se reconcilió**
+- Se mantuvieron los recorridos ya cubiertos: flujo principal, A1 (taller/nombre/documento), A2, A3, A5 y la oferta de talleres con plazo vencido (BR-006).
+- Se agregó **A6** verificado en el momento de confirmar: el plazo vence con el formulario abierto y aparece «El plazo de inscripción del taller ya venció.» sin crear inscripción.
+- Se agregó **A7**: otro bedel cierra el taller mientras el formulario sigue abierto y aparece «Las inscripciones del taller están cerradas.» sin crear inscripción.
+- La anotación `scenario = "A6..."` del test que solo comprobaba la oferta quedó como regla de negocio (BR-005/BR-006), porque A6 es el rechazo al confirmar y ahora tiene su propia prueba.
+- **A4** no se agregó al navegador: el conflicto de bloqueo optimista no se puede provocar de forma determinista solo con la UI; ya está cubierto por `UC002InscribirUnParticipanteCambioDeTallerTest` con servicio, controlador y base reales.
+
+**Ejecución:** `Tests run: 10, Failures: 0, Errors: 0, Skipped: 0` en 46,68 s.
+
+> Nota de entorno: el `java` del PATH no trae `javac`; ejecuté Maven con `JAVA_HOME=/usr/lib/jvm/java-27-openjdk`.
+
+Siguiente: `/coverage-check UC-002`
+
+Sesión: ses_dc125a1c0ffe3eMszjjI4FyRaY

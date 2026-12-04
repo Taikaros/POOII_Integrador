@@ -205,7 +205,7 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A6: Plazo de inscripción vencido", businessRules = { "BR-005", "BR-006" })
+    @UseCase(id = "UC-002", businessRules = { "BR-005", "BR-006" })
     void unTallerConPlazoVencidoNoSeOfrece() {
         LocalDate hoy = LocalDate.now(reloj);
         Taller cerrado = talleres.save(new Taller(PREFIJO + "Taller de música",
@@ -215,6 +215,44 @@ class UC002InscribirUnParticipanteIT {
 
         assertThat(pagina.getByRole(AriaRole.OPTION,
                 new Page.GetByRoleOptions().setName(cerrado.getNombre()))).hasCount(0);
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: Plazo de inscripción vencido", businessRules = { "BR-005" })
+    void conElPlazoVencidoAlConfirmarMuestraElMensajeYNoInscribe() {
+        Taller taller = taller(PREFIJO + "Taller de música", 20);
+
+        abrirLaInscripcion();
+        // El plazo vence mientras el formulario está abierto, antes de confirmar.
+        LocalDate hoy = LocalDate.now(reloj);
+        jdbc.update("update taller set fecha_alta = ?, fecha_limite = ?, fecha_inicio = ? where id = ?",
+                hoy.minusDays(10), hoy.minusDays(1), hoy.plusDays(5), taller.getId());
+
+        seleccionarTaller(taller.getNombre());
+        completar("Ana Pérez", "30111222");
+        confirmarLaInscripcion();
+
+        assertThat(pagina.getByText("El plazo de inscripción del taller ya venció.")).isVisible();
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A7: El taller tiene las inscripciones cerradas",
+            businessRules = { "BR-006" })
+    void conLasInscripcionesCerradasMuestraElMensajeYNoInscribe() {
+        Taller taller = taller(PREFIJO + "Taller de cerámica", 20);
+
+        abrirLaInscripcion();
+        // Otro bedel cierra el taller mientras el formulario sigue abierto.
+        taller.cerrar(LocalDate.now(reloj));
+        talleres.save(taller);
+
+        seleccionarTaller(taller.getNombre());
+        completar("Ana Pérez", "30111222");
+        confirmarLaInscripcion();
+
+        assertThat(pagina.getByText("Las inscripciones del taller están cerradas.")).isVisible();
         assertEquals(0, inscripciones.count());
     }
 
