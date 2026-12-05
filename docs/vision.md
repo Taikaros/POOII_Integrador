@@ -37,3 +37,5 @@ El bedel cancela una inscripción vigente. El lugar vuelve al cupo. La inscripci
 # La consulta
 
 El bedel consulta los inscriptos de un taller para saber quién sigue vigente.
+
+Para encontrar el taller, el bedel puede filtrar el listado por rango de fechas de inicio: una fecha «desde», una fecha «hasta» o ambas. Si la fecha «desde» es posterior a la fecha «hasta», el sistema muestra un mensaje de validación en español y conserva los valores ingresados. El listado se recorre paginado, de a diez talleres por página y ordenado por identificador ascendente. Una vez elegido el taller, el bedel ve sus inscriptos vigentes y puede descargarlos en un archivo CSV, con nombre y documento, para abrirlos con una planilla de cálculo.
