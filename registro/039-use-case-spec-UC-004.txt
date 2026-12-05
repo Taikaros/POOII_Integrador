@@ -1,0 +1,67 @@
+Comando: /use-case-spec UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-05 14:47:15
+Fin: 2026-12-05 14:50:46  código de salida: 0
+
+I'll start by loading the use-case-spec skill and examining the current project state.
+
+[skill]  -> completed
+[glob] docs/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] git status --short --branch && ls -> completed
+[read]  -> completed
+[shell] cat registro/039-use-case-spec-UC-004.txt; echo ---; cat ejecutar.sh -> completed
+[shell] git log --oneline -8; echo ---; ls registro | tail -20 -> completed
+[shell] git show --stat 3b5fa3e; echo ===; git show 3b5fa3e -- docs/use_cases/UC-004-consultar-inscriptos.md | head -80; echo ===; git show --stat 6e8051c -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-004-consultar-inscriptos.md -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && grep -rn "UC-004" docs/adr docs/vision.md README.md | head -40 -> completed
+[read]  -> completed
+Now I'll update the UC-004 specification to reconcile it with ADR-012 and the extended requirements (FR-006 to FR-009).
+
+[write]  -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-*.md && ls docs/use_cases -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && cat .github/workflows/spec-lint.yml -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && git diff --stat && git diff -- docs/use_cases/UC-004-consultar-inscriptos.md -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-*.md && python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs && git diff --check -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && git show HEAD:docs/use_cases/UC-002-inscribir-un-participante.md | sed -n '1,12p' | cat -A | head -12; echo ===; grep -rn "trailing\|whitespace\|pre-commit" CONTRIBUTING.md .github 2>/dev/null | head -> completed
+[read]  -> completed
+Actualicé la especificación de **UC-004 Consultar inscriptos** para reconciliarla con `docs/requirements.md` (FR-006 a FR-009) y con las ADR vigentes, en especial **ADR-012** (filtros, paginación y CSV), **ADR-006** (taller inexistente) y **ADR-010** (talleres cerrados).
+
+**Archivo actualizado**
+- `docs/use_cases/UC-004-consultar-inscriptos.md`
+
+**Qué cambió**
+- **Escenario principal:** listado paginado de a diez, ordenado por identificador ascendente, con filtro opcional «desde»/«hasta», elección del taller y visualización de inscriptos vigentes.
+- **Flujos alternativos:** rango inválido con mensaje en español, listado sin talleres, taller inexistente, taller sin inscriptos vigentes, descarga CSV y abandono.
+- **Reglas de negocio:** solo inscripciones vigentes; nombre y documento; talleres abiertos o cerrados consultables; filtro inclusivo; validación «desde» ≤ «hasta»; página fija de 10; formato CSV con encabezado `Nombre,Documento`; consulta de solo lectura.
+- **Precondiciones:** se reemplazó “existe al menos un taller” por “ninguna”, porque la lista vacía se evalúa y se trata dentro del caso de uso (A2).
+- **Postcondiciones:** éxito con y sin descarga; fallo garantizando que no se alteran datos y que un rango inválido no se presenta como “sin resultados”.
+
+**Clarificado / Asumido / Abierto**
+- **Clarificado:** no se hicieron preguntas; `requirements.md` y ADR-012 ya fijaban comportamiento, mensaje de error, formato CSV y paginación.
+- **Asumido:** la exportación es un flujo alternativo de UC-004 (FR-009 no tiene caso de uso propio en el diagrama); el listado incluye talleres cerrados (ADR-010); el taller inexistente vuelve al listado sin error (ADR-006); la numeración de página visible empieza en 1 y el tamaño queda fijo en 10 (ADR-012).
+- **Abierto:** ninguno. El estado se mantiene en `Approved`.
+
+**Verificación**
+- `validate_use_case.py --strict docs/use_cases/UC-*.md` → 5 archivos, 0 errores, 0 advertencias.
+- `spec_lint.py --docs docs` → 0 errores, 0 advertencias.
+
+Antes de pasar UC-004 a una revisión formal, conviene ejecutar `/spec-review UC-004`.
+
+Sesión: ses_db8aec29cffehA5dKzL2MKHHyb
