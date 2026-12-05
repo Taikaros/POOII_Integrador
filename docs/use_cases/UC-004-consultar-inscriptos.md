@@ -9,7 +9,7 @@
 **Trigger:** El bedel necesita saber quién sigue inscripto en un taller  
 **Status:** Approved  
 
-**Requirements:** [FR-004, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
+**Requirements:** [FR-004, FR-006, FR-007, FR-008, FR-009, NFR-001, NFR-002, C-001, C-002, C-003, C-004, C-005, C-006](../requirements.md)
 
 ## Preconditions
 
