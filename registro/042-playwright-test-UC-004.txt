@@ -1,0 +1,75 @@
+Comando: /playwright-test UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-05 15:08:23
+Fin: 2026-12-05 15:19:30  código de salida: 0
+
+[skill]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/test/java/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/**/*.{java,jte} -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/adr/** -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+Now I'll rewrite the existing `UC004ConsultarInscriptosIT` to match the current UC-004 spec (paginated list, date filter, CSV download and all visible alternative flows).
+
+[write]  -> completed
+[shell] ./mvnw -q -Dit.test=UC004ConsultarInscriptosIT verify -DfailIfNoTests=false -> completed
+Six of seven browser tests pass. The last assertion is ambiguous; let me inspect what text matched.
+
+[edit]  -> completed
+[shell] ./mvnw -q -Dit.test='UC004ConsultarInscriptosIT#abandonarLaConsultaDescartaLaConsultaYLasFechas' verify -DfailIfNoTests=false 2>&1 | grep -E 'DEBUG|ERROR|Tests run|FAILURE|BUILD|cause|Locator' -> completed
+[shell] ./mvnw -q -Dit.test='UC004ConsultarInscriptosIT#abandonarLaConsultaDescartaLaConsultaYLasFechas' verify -DfailIfNoTests=false 2>&1 | grep -A5 'DEBUG URL' -> completed
+[edit]  -> completed
+[shell] ./mvnw -q -Dit.test=UC004ConsultarInscriptosIT verify -DfailIfNoTests=false 2>&1 | grep -E 'Tests run|ERROR|FAILURE|BUILD|DEBUG' -> completed
+[shell] ./mvnw -Dit.test=UC004ConsultarInscriptosIT verify -DfailIfNoTests=false 2>&1 | tail -40 -> completed
+All seven pass. I'll tighten the two remaining CSS locators to role-based ones, per the skill's locator rule.
+
+[edit]  -> completed
+[edit]  -> completed
+[shell] ./mvnw -Dit.test=UC004ConsultarInscriptosIT verify -DfailIfNoTests=false 2>&1 | grep -E 'Tests run:|BUILD' -> completed
+[read]  -> completed
+[grep] DEBUG|locator\( -> completed
+[shell] git status --short -> completed
+[read]  -> completed
+Listo. Reconcilié `src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java` con la especificación vigente de UC-004 (el anterior solo cubría el flujo básico con un selector).
+
+**Cobertura de la pantalla (`UC004ConsultarInscriptosIT`, 7 tests)**
+
+| Escenario | Qué verifica en el navegador |
+|---|---|
+| Flujo principal | Primera página de 10 talleres ordenados por id, navegación a la página 2, filtro por fecha «desde», elección del taller y tabla con nombre/documento de los vigentes |
+| A1: Rango inválido | Mensaje en español, fechas conservadas y sin confundirlo con «sin resultados» |
+| A2: Sin talleres | Aviso sin talleres, también cuando el filtro no coincide, conservando la fecha |
+| A3: Taller inexistente | Al confirmar vuelve al listado sin tocar datos |
+| A4: Sin inscriptos vigentes | Mensaje y sin enlace de descarga; la cancelada no aparece |
+| A5: Descarga CSV | `inscriptos-<id>.csv`, encabezado `Nombre,Documento`, una fila por vigente y sin canceladas |
+| A6: Abandonar | Se descartan consulta y fechas; los datos quedan intactos |
+
+Los localizadores son por rol o etiqueta, sin `waitForTimeout`. No modifiqué `pom.xml`, `**Status:**` ni las migraciones.
+
+**Verificación:** `./mvnw -Dit.test=UC004ConsultarInscriptosIT verify` → **7/7 en verde** (`BUILD SUCCESS`).
+
+Siguiente: `/coverage-check UC-004`
+
+Sesión: ses_db89b6b18ffedTpfQvT7uHvk22
