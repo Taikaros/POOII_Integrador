@@ -1,0 +1,96 @@
+Comando: /implement UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-05 14:54:47
+Fin: 2026-12-05 15:01:27  código de salida: 0
+
+[skill]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ls -la && echo "---DOCS---" && find docs -maxdepth 2 -type f | sort && echo "---SRC---" && find src -type f | sort -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] grep -nE '^\| (FR-004|FR-006|FR-007|FR-008|FR-009|NFR-001|NFR-002|C-001|C-002|C-003|C-004|C-005|C-006) ' docs/requirements.md -> completed
+[shell] for f in docs/adr/*.md; do echo "=== $f ==="; cat "$f"; done -> completed
+[shell] for f in src/main/java/edu/unam/talleres/controller/ConsultaController.java src/main/java/edu/unam/talleres/service/ConsultaService.java src/main/java/edu/unam/talleres/dto/ConsultaFormulario.java src/main/java/edu/unam/talleres/dto/ConsultaResultado.java src/main/java/edu/unam/talleres/dto/InscriptoOpcion.java src/main/java/edu/unam/talleres/dto/TallerOpcion.java src/main/jte/consultar/inscriptos.jte src/main/jte/layout/marco.jte src/main/java/edu/unam/talleres/repository/TallerRepository.java src/main/java/edu/unam/talleres/repository/InscripcionRepository.java; do echo "=== $f ==="; cat -n "$f"; done -> completed
+[shell] cat -n src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java; echo "=== IT ==="; cat -n src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java -> completed
+[shell] cat -n pom.xml; echo "=== PROPS ==="; cat -n src/main/resources/application.properties -> completed
+[shell] cat -n src/test/java/edu/unam/talleres/ArquitecturaTest.java -> completed
+[shell] cat -n src/main/java/edu/unam/talleres/model/Inscripcion.java; echo ===; cat -n src/main/java/edu/unam/talleres/model/Taller.java | head -80 -> completed
+[shell] cat -n src/main/java/edu/unam/talleres/service/CierreService.java; echo ===; cat -n src/main/java/edu/unam/talleres/controller/CierreController.java; echo ===; cat -n src/main/java/edu/unam/talleres/dto/FormularioCierre.java; echo ===; cat -n src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java -> completed
+[shell] cat -n src/main/jte/cerrar/formulario.jte; echo ===; cat -n src/main/jte/inscribir/formulario.jte -> completed
+[write]  -> completed
+[write]  -> completed
+[write]  -> completed
+[edit]  -> completed
+[write]  -> completed
+[write]  -> completed
+[write]  -> completed
+[shell] ./mvnw -q -o test-compile 2>&1 | tail -60 -> completed
+[shell] ./mvnw -q test-compile 2>&1 | tail -80 -> completed
+[shell] ./mvnw -q test -Dtest=UC004ConsultarInscriptosTest -DfailIfNoTests=false 2>&1 | tail -80 -> completed
+[shell] grep -h "tests=" target/surefire-reports/TEST-edu.unam.talleres.UC004ConsultarInscriptosTest.xml | head -2 -> completed
+[shell] ./mvnw -q test -Dtest=ArquitecturaTest -DfailIfNoTests=false 2>&1 | tail -20; echo "EXIT=$?" -> completed
+[shell] cat -n src/main/java/edu/unam/talleres/controller/TallerController.java -> completed
+[shell] ./mvnw -q spring-boot:run > /tmp/opencode/uc004-app.log 2>&1 &
+echo $! > /tmp/opencode/uc004-app.pid
+for i in $(seq 1 90); do if curl -s -o /dev/null http://localhost:8080/talleres; then echo "UP after $i"; break; fi; sleep 1; done
+tail -5 /tmp/opencode/uc004-app.log -> completed
+[shell] set -e
+curl -s -o /dev/null -w "alta A: %{http_code}\n" -X POST http://localhost:8080/talleres --data-urlencode "nombre=Taller A" --data-urlencode "fechaLimite=10/12/2026" --data-urlencode "fechaInicio=15/12/2026" --data-urlencode "cupo=20"
+curl -s -o /dev/null -w "alta B: %{http_code}\n" -X POST http://localhost:8080/talleres --data-urlencode "nombre=Taller B" --data-urlencode "fechaLimite=20/01/2027" --data-urlencode "fechaInicio=25/01/2027" --data-urlencode "cupo=20"
+curl -s -o /dev/null -w "insc 1: %{http_code}\n" -X POST http://localhost:8080/inscripciones --data-urlencode "tallerId=1" --data-urlencode "nombre=Ana, \"Pérez\"" --data-urlencode "documento=30111222"
+curl -s -o /dev/null -w "insc 2: %{http_code}\n" -X POST http://localhost:8080/inscripciones --data-urlencode "tallerId=1" --data-urlencode "nombre=Beto Gómez" --data-urlencode "documento=30222333"
+echo "--- todos (talleres visibles) ---"
+curl -s "http://localhost:8080/talleres" | grep -oE '<option[^>]*>[^<]*</option>|alert alert-(info|danger)[^>]*>[^<]*' | head
+echo "--- filtro desde=2027-01-01 ---"
+curl -s "http://localhost:8080/talleres?desde=2027-01-01" | grep -oE '<option[^>]*>[^<]*</option>|alert alert-(info|danger)[^>]*>[^<]*' | head
+echo "--- rango invalido ---"
+curl -s "http://localhost:8080/talleres?desde=2027-02-01&hasta=2027-01-01" | grep -oE 'alert alert-(info|danger)[^>]*>[^<]*|name="desde"[^>]*|name="hasta"[^>]*' | head
+echo "--- csv ---"
+curl -s -D - "http://localhost:8080/talleres/1/inscriptos.csv" | sed -n '1,12p'
+echo "--- csv inexistente ---"
+curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" "http://localhost:8080/talleres/999/inscriptos.csv" -> completed
+[shell] echo "--- sin coincidencias ---"; curl -s "http://localhost:8080/talleres?desde=2030-01-01" | grep -oE 'alert alert-(info|danger)[^>]*>[^<]*|name="desde"[^>]*'
+echo "--- limpia proceso ---"
+kill $(cat /tmp/opencode/uc004-app.pid) 2>/dev/null || true; sleep 1; pkill -f "spring-boot:run" 2>/dev/null || true; echo done -> completed
+[shell] pgrep -af "spring-boot:run|talleres" || echo "sin procesos" -> completed
+[shell] curl -s -o /dev/null -w "%{http_code}\n" --max-time 2 http://localhost:8080/talleres || echo "puerto 8080 libre" -> completed
+[shell] git status --short && echo "---" && git diff --stat -> completed
+[shell] git diff -- src/main/java src/main/jte/consultar/inscriptos.jte -> completed
+[edit]  -> completed
+[shell] ./mvnw -q test-compile 2>&1 | tail -20; echo "EXIT=${PIPESTATUS[0]}" -> completed
+Implementación de **UC-004 (Approved)** reconciliada con `ADR-012`. Ya existía una versión parcial; amplié esa implementación sin duplicar clases.
+
+## Cambios
+
+**Consulta con filtro y paginación**
+- `TallerRepository.buscarPorFechaInicio(...)`: consulta JPQL con `desde`/`hasta` anulables y `Pageable`, resuelta en la base (C-006, BR-003, BR-004).
+- `ConsultaService.listado(...)`: página fija de 10, orden por `id` ascendente, rango inválido sin ejecutar consulta y mensaje exacto de BR-005, aviso de A2 conservando fechas.
+- `ConsultaFormulario`: suma `desde`, `hasta`, `error`, `aviso`, `pagina` (base 0), `totalPaginas` y helpers de enlace/descarga.
+- `ConsultaController`: recibe `desde`, `hasta`, `tallerId` y `page`; mantiene ADR-006 (`Optional` + redirect en A3).
+
+**Exportación CSV**
+- `ExportadorInscriptos` (interfaz) y `ExportadorCsv` (`@Component`), en `service`, según el patrón Strategy de ADR-012.
+- `GET /talleres/{id}/inscriptos.csv`: `text/csv; charset=UTF-8`, `attachment; filename="inscriptos-<id>.csv"`, encabezado `Nombre,Documento`, escape de coma/comilla/salto de línea y 302 a `/talleres` si el taller no existe.
+- Las marcas `UC-004 BR-*` quedaron en repositorio, servicio y exportador; ninguna decisión de negocio en la plantilla.
+
+**Vista `consultar/inscriptos.jte`**
+- Filtros «Desde»/«Hasta», selector con «Todos los talleres», paginación numerada desde 1 y enlaces que conservan `desde`, `hasta` y `tallerId`.
+- Mensajes A1/A2 y enlace «Descargar CSV» cuando hay inscriptos.
+
+## Verificación
+- `./mvnw -q test-compile` → OK (incluye generación JTE).
+- Prueba existente `UC004ConsultarInscriptosTest` → 5/5 OK.
+- `ArquitecturaTest` (ADR-005) → OK.
+- Verificación manual con la app levantada: filtro por `desde`, rango inválido, listado vacío, CSV con escape y redirección de taller inexistente.
+
+## Preguntas abiertas
+- **UC-004 BR-004** dice que las fechas se ingresan como `dd/mm/aaaa`, pero **ADR-012** fija los parámetros `desde`/`hasta` en ISO (`AAAA-MM-DD`). Implementé ISO con `<input type="date">` (el navegador muestra el formato local) por ser la ADR vinculante; conviene alinear la redacción con `/use-case-spec`.
+- **UC-004 A2**: el texto exacto del mensaje no está especificado; usé «No hay talleres para mostrar.».
+- **UC-004 BR-006**: no define qué pasa si `page` supera la última página; se devuelve la página solicitada vacía (solo se normalizan páginas negativas a 0).
+
+Siguiente: `/spring-boot-test UC-004`
+
+Sesión: ses_db8a7dd7cffedfMEkb9IuxW5Rv

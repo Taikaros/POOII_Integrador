@@ -31,7 +31,7 @@ Este comando ejecuta en conjunto:
 ## Extensiones elegidas (Parte 5)
 
 - **Cerrar inscripciones (obligatoria, chica).** El bedel cierra las inscripciones de un taller antes de la fecha límite; un taller cerrado no recibe inscripciones nuevas y el cierre es definitivo. Se implementó como **UC-005**, con el estado `EstadoTaller`, la migración `V004` y el ajuste derivado de UC-002 (el taller cerrado deja de ofrecerse y rechaza la inscripción).
-- La extensión optativa *Filtros y exportación* no forma parte de esta entrega.
+- **Filtros y exportación (optativa).** Sobre UC-004, el bedel filtra los talleres por rango de fechas de inicio (`desde` y `hasta`, ambas opcionales), recorre el listado paginado de a diez talleres ordenado por `id` y descarga los inscriptos vigentes del taller elegido en un CSV (`GET /talleres/{id}/inscriptos.csv`). La decisión queda en **ADR-012**.
 
 ## Decisiones de arquitectura (ADRs)
 
@@ -47,6 +47,7 @@ Las decisiones vigentes están documentadas en `docs/adr/`:
 - **ADR-009:** El reloj se inyecta y las fechas se calculan en `America/Argentina/Buenos_Aires`.
 - **ADR-010:** El cierre de inscripciones es un estado explícito del taller (`EstadoTaller`).
 - **ADR-011:** El cierre de inscripciones ocupa `/talleres/cerrar` en la barra lateral.
+- **ADR-012:** Filtro por rango de fechas de inicio, paginación con `Pageable` y exportación CSV con patrón Strategy en la consulta.
 
 ## Patrones y decisiones de diseño
 
@@ -54,3 +55,5 @@ Las decisiones vigentes están documentadas en `docs/adr/`:
 - **Estado como enum (ADR-007, ADR-010):** `EstadoTaller { ABIERTO, CERRADO }` se persiste como texto y se valida con un `CHECK` en la base; el cierre es irreversible.
 - **Bloqueo optimista (ADR-003, ADR-008):** el cierre fuerza el incremento de versión del taller (`buscarParaCerrar`) y un cambio concurrente se informa como conflicto, igual que en UC-002 y UC-003.
 - **Reloj inyectado (ADR-009):** «hoy» se obtiene de un `Clock` con zona de Buenos Aires, de modo que la fecha límite y el cierre se prueban de forma determinista.
+- **Strategy para exportar (ADR-012):** `ExportadorInscriptos` define el contrato en la capa `service` y `ExportadorCsv` encapsula el formato CSV; `ConsultaService` depende de la interfaz y el controlador solo arma la respuesta HTTP. Así se puede sumar otro formato sin tocar la consulta.
+- **Paginación en la base (ADR-012):** el listado de talleres usa `Pageable` con tamaño fijo de 10 y orden por `id` ascendente, y el filtro por `Taller.fechaInicio` se resuelve en la consulta, no en memoria.
