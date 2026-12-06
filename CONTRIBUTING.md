@@ -75,13 +75,13 @@ gitGraph
 
 | Rama | Tipo | Destino de PR | Propósito |
 |---|---|---|---|
-| **`main`** | Permanente | — | Versión estable y demostrable del proyecto. Siempre pasa `./mvnw clean verify`. Recibe merges desde `release/*` o `develop` al cerrar un hito. |
-| **`develop`** | Permanente | `main` (vía `release/*` o PR de hito) | Rama de integración del equipo donde convergen las tareas en el orden de `Integrador.pdf`. |
+| **`main`** | Permanente | — | Versión estable y demostrable del proyecto. Siempre pasa `./mvnw clean verify`. Recibe merges **únicamente desde `release/*`** al cerrar un hito (validado automáticamente por `audit-guard.yml`). |
+| **`develop`** | Permanente | `main` (vía rama `release/*`) | Rama de integración del equipo donde convergen las tareas en el orden de `Integrador.pdf`. |
 | **`feat/*`** | Corta (por tarea) | `develop` | Implementación de ADRs, casos de uso o extensiones (ej. `feat/adr-007-enum`, `feat/parte-4-fecha-limite`, `feat/ext-cerrar`). |
 | **`docs/*`** | Corta (por tarea) | `develop` | Redacción de ADRs, `docs/vision.md`, `README.md` y documentación sin tocar código Java (ej. `docs/adr-008-concurrencia`). |
 | **`test/*`** | Corta (por tarea) | `develop` | Pruebas aisladas: unitarias puras (`TallerTest`, `InscripcionTest`), concurrencia real y mejoras de cobertura JaCoCo. |
 | **`ui/*`** | Corta (por tarea) | `develop` | Ajustes visuales en CSS (`src/main/resources/static/`), `/logo.svg` y estética de `marco.jte` respetando `ADR-004` y `docs/pantalla.md`. |
-| **`fix/*`** | Corta (por tarea) | `develop` (o `main` si es hotfix) | Corrección puntual de un bug o prueba rota. |
+| **`fix/*`** | Corta (por tarea) | `develop` | Corrección puntual de un bug o prueba rota. |
 | **`release/*`** | Por hito | `main` (y luego sync a `develop`) | Congelar una versión candidata a entrega/demo, revisar `README.md`, validar `./mvnw clean verify` y crear tag (`v1.0-*`, `v2.0-semana2`, `v2.0-entrega`). |
 
 ---
@@ -106,7 +106,7 @@ Cada `push` o **Pull Request** hacia `develop` o `main` dispara automáticamente
 | Workflow | Archivo | Cuándo corre | Qué valida |
 |---|---|---|---|
 | **CI — Build, Tests y Cobertura** | `.github/workflows/ci.yml` | Push y PR a `main`, `develop`, `release/**` | Ejecuta `./mvnw -B clean verify` (Java 21, Surefire, ArchUnit, Playwright), comenta el **% de cobertura JaCoCo** en el PR y guarda el reporte unificado como artifact. |
-| **Auditoría — `registro/`, Flyway e Issue** | `.github/workflows/audit-guard.yml` | PR a `main`, `develop`, `release/**` | **Falla el PR** si detecta archivos modificados, renombrados o borrados en `registro/` o en `src/main/resources/db/migration/`, o si el PR no referencia un Issue (`Closes #N` / `Refs #N`). |
+| **Auditoría — `registro/`, Flyway, `main` e Issue** | `.github/workflows/audit-guard.yml` | PR a `main`, `develop`, `release/**` | **Falla el PR** si detecta archivos modificados, renombrados o borrados en `registro/` o en `src/main/resources/db/migration/`, si apunta a `main` desde una rama distinta de `release/*`, o si el PR no referencia un Issue (`Closes #N` / `Refs #N`). |
 | **Auto-cierre de Issue** | `.github/workflows/close-linked-issue.yml` | PR mergeado a `develop`, `main`, `release/**` | Cierra automáticamente cada Issue referenciado con `Closes #N`, `Fixes #N` o `Resolves #N` al mergear el PR (también en `develop`, donde GitHub no lo hace por defecto). |
 | **Specs AIUP — Lint y Trazabilidad** | `.github/workflows/spec-lint.yml` | Push y PR que modifiquen `docs/**` | Ejecuta `.opencode/skills/spec-review/scripts/spec_lint.py --docs docs` y publica la matriz de trazabilidad `FR → UC → BR` en el resumen del job. |
 | **Release por Tag** | `.github/workflows/release.yml` | Push de tags `v*` | Valida specs, corre `./mvnw clean verify`, comprime el reporte JaCoCo y publica una **GitHub Release** con el `.jar` y la cobertura. |

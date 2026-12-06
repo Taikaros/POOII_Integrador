@@ -12,3 +12,5 @@
 | Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |
 | Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |
 | Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller mientras la fecha límite de inscripción no haya vencido. Es definitivo: el taller cerrado no vuelve a abrirse ni recibe inscripciones. | Clausura, Suspensión |
+| Filtro por fecha de inicio | Acotación opcional del listado de talleres por rango de fechas de inicio, con una fecha «desde», una fecha «hasta» o ambas, inclusivas sobre la fecha de inicio. | Búsqueda por rango |
+| Exportación CSV | Archivo de texto descargable con el encabezado `Nombre,Documento` y una fila por cada inscripto vigente del taller elegido, para abrirlo con una planilla de cálculo. | Exportación Excel, Descarga de planilla |

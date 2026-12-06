@@ -1,0 +1,85 @@
+Comando: /spring-boot-test UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-05 15:03:07
+Fin: 2026-12-05 15:06:41  código de salida: 0
+
+I'll load the skill first.
+
+[skill]  -> completed
+[glob] src/**/*.java -> completed
+[glob] docs/use_cases/UC-004-*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/resources/templates/consultar/* -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/resources/**/*.{jte,html} -> completed
+[read]  -> completed
+[shell] find src/main/resources -type f | head -50 -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] find . -name "*.jte" -not -path "*/target/*" | head -40; echo "---"; cat src/main/resources/application.properties; echo "---"; ls -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ./mvnw -q -Dtest=UC004ConsultarInscriptosTest test 2>&1 | tail -40 -> completed
+Now I'll reconcile the existing test with the spec: the current file only covers 5 of the 8 business rules and labels the alternative flows incorrectly (A1/A2 instead of A4/A6).
+
+[write]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] ./mvnw -q -Dtest=UC004ConsultarInscriptosTest test 2>&1 | grep -E "Tests run|ERROR|FAIL|BUILD|expected|Expecting" | head -60 -> completed
+[shell] ./mvnw -Dtest=UC004ConsultarInscriptosTest test 2>&1 | tail -30 -> completed
+[shell] ls docs/adr/ 2>/dev/null; grep -ril "prueba\|test" docs/adr/ 2>/dev/null | head -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ./mvnw test 2>&1 | grep -E "Tests run:.*(Failures|Errors)|BUILD" | tail -20 -> completed
+[read]  -> completed
+Listo. El caso estaba **Approved**, así que avancé sin preguntar y reescribí `src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java`, que estaba desactualizado frente a la especificación (solo cubría 5 de 8 reglas y etiquetaba mal los flujos alternativos).
+
+## Qué se cubre ahora
+
+`@SpringBootTest` + `@AutoConfigureMockMvc` + H2 con Flyway, reloj inyectado (ADR-009) y `@UseCase` por método:
+
+| Escenario / regla | Test |
+|---|---|
+| Principal + BR-006 | `muestraLaPrimeraPaginaConDiezTalleresOrdenadosPorIdentificador` (10 de 12, orden por id, página 1 numerada desde 1) |
+| Principal + BR-002 | `muestraLosInscriptosVigentesDelTallerElegidoConNombreYDocumento` |
+| BR-001 | `lasInscripcionesCanceladasNoAparecen` |
+| BR-003 | `elListadoIncluyeTalleresCerradosYConElPlazoVencido` |
+| BR-004 | `filtraPorFechaDeInicioConUnRangoInclusivoYAdmiteUnaSolaFecha` (ambas, solo desde, solo hasta, sin fechas) |
+| A1 / BR-005 | `unRangoInvalidoNoSeInterpretaComoListadoSinResultados` (mensaje exacto, fechas conservadas, sin «sin resultados») |
+| A2 | `sinTalleresOLosQueNoCoincidenLoInformaConservandoLasFechas` |
+| A3 | `elegirUnTallerEliminadoVuelveAlListadoSinTocarDatos` |
+| A4 | `unTallerSinInscriptosVigentesLoInforma` |
+| A5 / BR-007 | `descargaElCsvConEncabezadoYUnaFilaPorInscriptoVigente` y `elCsvEscapaComaComillaYSaltoDeLinea` (encabezados HTTP, nombre `inscriptos-<id>.csv`, UTF-8, escape) |
+| A3 exportación | `exportarUnTallerInexistenteVuelveAlListado` |
+| A6 | `abandonarLaConsultaDescartaLaConsultaYLasFechas` |
+| BR-006 navegación | `cambiarDePaginaConservaElFiltroYLoTallerElegido` |
+| BR-008 | `laConsultaElFiltroLaPaginacionYLaExportacionSonDeSoloLectura` |
+
+Esto cubre exactamente la lista de pruebas que exige ADR-012.
+
+## Verificación
+
+- `UC004ConsultarInscriptosTest`: **15 tests, 0 fallos**.
+- Suite completa: **102 tests, 0 fallos**, `BUILD SUCCESS`.
+
+Observación (no la toqué, porque Playwright corresponde a `/playwright-test`): `UC004ConsultarInscriptosIT` todavía rotula sus escenarios como «A1: Taller sin inscriptos vigentes» y «A2: El bedel abandona la consulta»; según la especificación actual son **A4** y **A6**.
+
+Siguiente: /coverage-check UC-004
+
+Sesión: ses_db8a03ecdffeboAROJO14rucB2

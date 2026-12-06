@@ -1,0 +1,63 @@
+Comando: /requirements Parte 5 (optativa): filtros por fecha, paginación y exportación CSV en UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-05 14:42:24
+Fin: 2026-12-05 14:44:52  código de salida: 0
+
+[skill]  -> completed
+[shell] ls -la docs/ && echo "---" && ls docs/use_cases/ && echo "---" && ls docs/adr/ 2>/dev/null -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && grep -H "Status:" docs/use_cases/*.md && echo "---" && grep -H "Requirements:" docs/use_cases/*.md && echo "--- git" && git status --short && git branch --show-current && git log --oneline -5 -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && cat CONTRIBUTING.md | sed -n '1,160p' -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && cat "registro/038-requirements-Parte_5__optativa___filtros_por_fecha__p.txt" && echo "--- registro tail" && ls registro | tail -5 && echo "--- show uc004 stat" && git show --stat --oneline HEAD -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && ls .opencode/skills/spec-review/scripts/ && python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs 2>&1 | head -80 -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && grep -n "uncovered\|not cover\|REQ_\|no use case\|FR-" .opencode/skills/spec-review/scripts/spec_lint.py | head -40 -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && grep -rniE "paginad|exportaci|filtro|búsqueda|busqueda|planilla|excel|csv" docs README.md | grep -v "\.puml" -> completed
+I have the full picture: `docs/vision.md` and ADR-012 already define the extension, but `docs/requirements.md` still only lists the base UC-004 requirement (FR-004). I'll add the new functional requirements, the supporting constraints, and the glossary terms.
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs 2>&1 | head -60 && echo "--- MD tables" && cat docs/requirements.md -> completed
+The lint now flags the four new FRs because no use case references them yet. Since they belong to UC-004, I'll link them in its `Requirements:` line so traceability stays intact; the scenario detail itself remains for `/use-case-spec`.
+
+[edit]  -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs 2>&1 | head -40 -> completed
+[shell] cd "/home/bless/Documentos/Facultad/Tercer año/POO II Integrador/POOII_Integrador" && git diff --stat && echo "--- diff" && git diff -- docs/requirements.md docs/glossary.md docs/use_cases/UC-004-consultar-inscriptos.md && echo "--- ejecutar" && sed -n '1,160p' ejecutar.sh 2>/dev/null | head -80 -> completed
+Actualicé el catálogo de requisitos y el glosario para la extensión optativa de UC-004, alineado con `docs/vision.md` y ADR-012.
+
+## Cambios
+
+**`docs/requirements.md`**
+- Nuevos requisitos funcionales, en español y con prioridad `Medium` por tratarse de la parte optativa:
+  - `FR-006` — filtrar talleres por rango de fechas de inicio (`desde`, `hasta` o ambas).
+  - `FR-007` — validar el rango inválido con mensaje en español y conservar lo ingresado.
+  - `FR-008` — recorrer el listado de a diez por página, ordenado por identificador y conservando el filtro.
+  - `FR-009` — exportar a CSV los inscriptos vigentes con nombre y documento.
+- Nuevas restricciones derivadas de ADR-012:
+  - `C-005` — tamaño de página fijo de 10, no modificable desde la petición.
+  - `C-006` — filtrado y paginación resueltos en la base, sin cargar todo en memoria.
+
+**`docs/glossary.md`**
+- `Filtro por fecha de inicio`
+- `Exportación CSV`
+
+**`docs/use_cases/UC-004-consultar-inscriptos.md`**
+- Enlacé `FR-006`, `FR-007`, `FR-008`, `FR-009`, `C-005` y `C-006` en la línea `**Requirements:**` para mantener la trazabilidad.
+
+## Validación
+
+`spec_lint.py --docs docs` finaliza sin errores ni advertencias:
+
+```
+0 error(s), 0 warning(s), 0 info(s), 0 suppressed by baseline
+```
+
+Los escenarios y reglas de negocio de UC-004 todavía no describen los pasos de filtro, paginación y descarga; eso corresponde actualizarlo con `/use-case-spec UC-004` antes de implementar.
+
+Sesión: ses_db8b33545ffeI5ZWVZFtxztf7D
