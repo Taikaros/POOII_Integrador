@@ -11,20 +11,15 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
-import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Download;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.model.Inscripcion;
 import edu.unam.talleres.model.Taller;
 import edu.unam.talleres.repository.InscripcionRepository;
 import edu.unam.talleres.repository.TallerRepository;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,10 +35,6 @@ class UC004ConsultarInscriptosIT {
             "La fecha \"desde\" no puede ser posterior a la fecha \"hasta\".";
 
     private static final String MENSAJE_SIN_TALLERES = "No hay talleres para mostrar.";
-
-    private static Playwright playwright;
-
-    private static Browser navegador;
 
     @LocalServerPort
     private int puerto;
@@ -61,26 +52,10 @@ class UC004ConsultarInscriptosIT {
 
     private Page pagina;
 
-    @BeforeAll
-    static void lanzarElNavegador() {
-        playwright = Playwright.create();
-        navegador = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
-    }
-
-    @AfterAll
-    static void cerrarElNavegador() {
-        if (navegador != null) {
-            navegador.close();
-        }
-        if (playwright != null) {
-            playwright.close();
-        }
-    }
-
     @BeforeEach
     void abrirUnaPagina() {
         limpiar();
-        contexto = navegador.newContext();
+        contexto = NavegadorCompartido.navegador().newContext();
         pagina = contexto.newPage();
     }
 

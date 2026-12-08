@@ -7,19 +7,14 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
-import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.model.Inscripcion;
 import edu.unam.talleres.model.Taller;
 import edu.unam.talleres.repository.InscripcionRepository;
 import edu.unam.talleres.repository.TallerRepository;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,10 +26,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class UC003CancelarUnaInscripcionIT {
 
     private static final String PREFIJO = "IT UC-003 ";
-
-    private static Playwright playwright;
-
-    private static Browser navegador;
 
     @LocalServerPort
     private int puerto;
@@ -52,26 +43,10 @@ class UC003CancelarUnaInscripcionIT {
 
     private Page pagina;
 
-    @BeforeAll
-    static void lanzarElNavegador() {
-        playwright = Playwright.create();
-        navegador = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
-    }
-
-    @AfterAll
-    static void cerrarElNavegador() {
-        if (navegador != null) {
-            navegador.close();
-        }
-        if (playwright != null) {
-            playwright.close();
-        }
-    }
-
     @BeforeEach
     void abrirUnaPagina() {
         limpiar();
-        contexto = navegador.newContext();
+        contexto = NavegadorCompartido.navegador().newContext();
         pagina = contexto.newPage();
     }
 

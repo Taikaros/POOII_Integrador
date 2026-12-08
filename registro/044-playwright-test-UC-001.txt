@@ -1,0 +1,62 @@
+Comando: /playwright-test UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 11:43:01
+Fin: 2026-12-08 11:47:58  código de salida: 0
+
+[skill]  -> completed
+[shell] find src/test -type d | head -50 && echo "---" && ls src/main/java/edu/unam/talleres/controller/ 2>/dev/null -> completed
+[shell] ls docs/use_cases/ && echo "---" && cat docs/use_cases/UC-001*.md -> completed
+[shell] cat src/main/java/edu/unam/talleres/controller/TallerController.java; echo "=== INICIO ==="; cat src/main/java/edu/unam/talleres/controller/InicioController.java -> completed
+[shell] find src/test/java -type f; echo "=== templates ==="; find src/main/resources/templates -type f; echo "=== dto ==="; ls src/main/java/edu/unam/talleres/dto/ -> completed
+[shell] cat src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java -> completed
+[shell] find src/main/resources -type f | head -50; echo "=== pom playwright ==="; grep -n -A5 -B2 playwright pom.xml -> completed
+[shell] find src -type d -name jte -o -type f -name '*.jte' | head -60; echo "=== tree src/main ==="; find src/main -type d -> completed
+[shell] cat src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java; echo "=== ADRs ==="; ls docs/adr 2>/dev/null; ls docs/**/adr/*.md 2>/dev/null -> completed
+[shell] cat src/main/jte/alta/formulario.jte; echo "=== marco ==="; cat src/main/jte/layout/marco.jte; echo "=== principal ==="; cat src/main/jte/inicio/principal.jte -> completed
+[shell] cat src/main/java/edu/unam/talleres/service/TallerService.java; echo "=== model ==="; ls src/main/java/edu/unam/talleres/model; cat src/main/java/edu/unam/talleres/model/Taller.java -> completed
+[shell] git status --short; echo "=== branch ==="; git branch --show-current -> completed
+[shell] cat src/main/resources/application.properties; echo "=== test resources ==="; find src/test/resources -type f -maxdepth 3 2>/dev/null; echo "=== UseCase ==="; cat src/test/java/edu/unam/talleres/UseCase.java 2>/dev/null || grep -rn "interface UseCase" src/test/java -> completed
+[shell] grep -rn "UseCase" src/test/java | head -20; echo "=== registro ==="; cat registro/044-playwright-test-UC-001.txt -> completed
+[shell] find src/test -name 'UseCase*'; grep -rn "package edu.unam.talleres;" src/test/java | head; ls src/test/java/edu/unam/talleres/ -> completed
+[shell] grep -rn "class UseCase\|@interface UseCase" . --include='*.java' 2>/dev/null; find . -name 'UseCase*' -not -path './.git/*' -> completed
+[shell] ls registro | tail -20; echo "=== playwright old ==="; grep -rl "playwright-test" registro | tail -10 -> completed
+[shell] ./mvnw -Dtest=UC001DarDeAltaUnTallerIT test -q -> completed
+[shell] ls -l target/surefire-reports/ | tail; echo "=== summary ==="; grep -h "Tests run" target/surefire-reports/*.txt | tail -> completed
+[shell] git log --oneline -5 -- src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java; echo "=== docs ==="; git log --oneline -5 -- docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[shell] cat registro/022-playwright-test-UC-001.txt; echo "=== 042 ==="; cat registro/042-playwright-test-UC-004.txt -> completed
+[shell] grep -n "failsafe\|surefire\|<includes>\|IT.java" -A8 -B3 pom.xml -> completed
+[shell] ./mvnw -B verify -Dit.test=UC001DarDeAltaUnTallerIT -Dtest=UC001DarDeAltaUnTallerTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false 2>&1 | grep -E "Tests run:|BUILD|ERROR|FAILURE" | tail -30 -> completed
+[shell] git status --short; echo "=== file ==="; cat -n src/main/java/edu/unam/talleres/repository/TallerRepository.java -> completed
+[shell] git diff -- src/main/java/edu/unam/talleres/repository/TallerRepository.java src/main/java/edu/unam/talleres/repository/InscripcionRepository.java src/main/java/edu/unam/talleres/service/CierreService.java src/main/java/edu/unam/talleres/service/InscripcionService.java | head -200 -> completed
+[shell] stat -c '%y %n' src/main/java/edu/unam/talleres/repository/TallerRepository.java src/main/java/edu/unam/talleres/service/InscripcionService.java target/classes/edu/unam/talleres/repository/TallerRepository.class target/surefire-reports/TEST-edu.unam.talleres.UC001DarDeAltaUnTallerIT.xml 2>/dev/null -> completed
+[shell] grep -n "PREFIJO\|deleteAll\|count()\|@BeforeEach\|@AfterEach\|limpiar" src/test/java/edu/unam/talleres/UC00*IT.java -> completed
+[shell] ps -eo pid,etimes,cmd | grep -E 'mvn|java|opencode|agent' | grep -v grep | head -20 -> completed
+[shell] grep -o 'testcase name="[^"]*"' target/surefire-reports/TEST-edu.unam.talleres.UC001DarDeAltaUnTallerIT.xml; grep -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' target/surefire-reports/TEST-edu.unam.talleres.UC001DarDeAltaUnTallerIT.xml | head -1 -> completed
+[shell] grep -c "List<Taller> buscarAbiertos" src/main/java/edu/unam/talleres/repository/TallerRepository.java; ps -eo pid,etimes,cmd | grep -E '/imple(ment|ment)|spring-boot-test|playwright-test' | grep -v grep | wc -l -> completed
+[shell] ./mvnw -B verify -Dit.test=UC001DarDeAltaUnTallerIT -Dtest=UC001DarDeAltaUnTallerTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false 2>&1 | grep -E "Tests run:|BUILD|COMPILATION|ERROR" | tail -40 -> completed
+[shell] ps -eo pid,etimes,cmd | grep -E 'org.codehaus.plexus.classworlds.launcher.Launcher' | grep -v grep | head -> completed
+**Resultado:** `UC001DarDeAltaUnTallerIT` ya estaba alineado con la especificación vigente de UC-001. No requirió cambios.
+
+**Cobertura verificada**
+- Flujo principal: alta desde el menú, formulario completo, confirmación, persistencia de `fechaAlta` con el reloj inyectado, fechas y cupo; el taller queda disponible para inscribir (BR-003).
+- **A1 — Datos inválidos:** cupo `0` muestra el mensaje en español, conserva los datos ingresados y no crea el taller.
+- **A2 — Abandono:** al salir y volver al alta, los campos están vacíos y no se persistió nada.
+
+**Verificación ejecutada**
+```bash
+./mvnw -Dtest=UC001DarDeAltaUnTallerIT test -q
+```
+→ **3/3 pruebas Playwright en verde**, 0 fallos, 24,42 s.
+
+**Panel**
+```text
+[SEARCH] docs/use_cases + código .... 6 lecturas
+[CODE]   sin cambios
+[TESTS]  UC001DarDeAltaUnTallerIT .... 3/3 OK
+```
+
+**Nota:** los `verify` completos posteriores fallaron por compilaciones concurrentes de otros agentes sobre el mismo `target/` (sources JTE regenerándose mientras compila Maven), no por esta prueba. No modifiqué archivos ajenos.
+
+Siguiente: `/coverage-check UC-001`
+
+Sesión: ses_da9e4583bffe0nxsZ4F5Lsq1ng

@@ -1,0 +1,803 @@
+/* ==========================================================================
+   Identidad Visual PACT — Página Administradora de Creación de Talleres (ADR-014)
+   ========================================================================== */
+
+:root {
+    --pact-green: #6EBB25;
+    --pact-green-dark: #408019;
+    --pact-green-deeper: #2F6112;
+    --pact-green-tint: #EAF5DF;
+    --pact-petrol: #1C5061;
+    --pact-petrol-mid: #2D809C;
+    --pact-petrol-tint: #E7F2F6;
+    --pact-coral: #C93B2B;
+    --pact-coral-bright: #EA542F;
+    --pact-coral-tint: #FDF0ED;
+    --pact-bg: #F3F6F4;
+    --pact-surface: #FFFFFF;
+    --pact-border: #D4DFD6;
+    --pact-border-strong: #B9C9BC;
+    --pact-ink: #18261E;
+    --pact-muted: #4E5E53;
+
+    /* Tokens de Bootstrap 5.3 */
+    --bs-primary: #408019;
+    --bs-primary-rgb: 64, 128, 25;
+    --bs-link-color: #2F6112;
+    --bs-link-hover-color: #1C5061;
+    --bs-body-bg: #F3F6F4;
+    --bs-body-color: #18261E;
+    --bs-border-color: #D4DFD6;
+    --bs-font-sans-serif: Roboto, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body {
+    min-height: 100vh;
+}
+
+body.pact-body {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--pact-bg);
+    color: var(--pact-ink);
+    font-family: var(--bs-font-sans-serif);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Franja superior (#408019) ---------- */
+.pact-topbar {
+    background-color: var(--pact-green-dark);
+    color: #FFFFFF;
+    font-size: 0.8125rem;
+    letter-spacing: 0.01em;
+    padding: 0.42rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.pact-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 500;
+}
+
+.pact-topbar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--pact-green);
+    display: inline-block;
+    box-shadow: 0 0 0 2px rgba(110, 187, 37, 0.35);
+}
+
+.pact-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.pact-topbar-tag {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.78rem;
+}
+
+.pact-sound-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 999px;
+    padding: 0.18rem 0.72rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.pact-sound-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.pact-sound-btn:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.pact-sound-btn[aria-pressed="false"] {
+    opacity: 0.78;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Cabecera principal blanca con filete #6EBB25 ---------- */
+.pact-header {
+    background-color: var(--pact-surface);
+    border-bottom: 3px solid var(--pact-green);
+    box-shadow: 0 2px 10px rgba(24, 38, 30, 0.05);
+    padding: 0.85rem 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.pact-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.pact-brand img {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(28, 80, 97, 0.16));
+}
+
+.pact-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.pact-brand-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--pact-petrol);
+    letter-spacing: -0.01em;
+}
+
+.pact-brand-sub {
+    font-size: 0.8rem;
+    color: var(--pact-muted);
+    font-weight: 500;
+}
+
+.pact-header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.75rem;
+    border-radius: 6px;
+    background-color: var(--pact-petrol-tint);
+    color: var(--pact-petrol);
+    border: 1px solid rgba(28, 80, 97, 0.18);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ---------- Estructura central (Sidebar + Hoja de trabajo) ---------- */
+.pact-shell {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.pact-sidebar {
+    width: 18.75rem;
+    min-width: 18rem;
+    background-color: var(--pact-surface);
+    border-right: 1px solid var(--pact-border);
+    padding: 1.15rem 0.95rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.pact-nav-group-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--pact-petrol);
+    padding: 0.65rem 0.55rem 0.35rem;
+    margin-top: 0.35rem;
+    border-top: 1px solid #E9EFEA;
+    letter-spacing: 0.02em;
+}
+
+.pact-nav-group-label:first-of-type {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0.15rem;
+}
+
+.pact-sidebar .btn {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 0.58rem 0.8rem;
+    border-radius: 8px;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 100ms ease, box-shadow 140ms ease;
+    position: relative;
+}
+
+.pact-sidebar .btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    opacity: 0.88;
+}
+
+.pact-sidebar .btn-outline-primary {
+    color: var(--pact-ink);
+    border-color: transparent;
+    background-color: transparent;
+}
+
+.pact-sidebar .btn-outline-primary:hover {
+    background-color: var(--pact-green-tint);
+    color: var(--pact-green-deeper);
+    border-color: rgba(64, 128, 25, 0.22);
+    transform: translateX(2px);
+}
+
+.pact-sidebar .btn-primary {
+    background-color: var(--pact-green-dark);
+    border-color: var(--pact-green-dark);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: inset 4px 0 0 var(--pact-green), 0 3px 8px rgba(64, 128, 25, 0.2);
+}
+
+.pact-sidebar .btn-primary:hover {
+    background-color: var(--pact-green-deeper);
+    border-color: var(--pact-green-deeper);
+}
+
+.pact-sidebar .pact-nav-caution.btn-outline-primary:hover {
+    background-color: var(--pact-coral-tint);
+    color: var(--pact-coral);
+    border-color: rgba(201, 59, 43, 0.25);
+}
+
+.pact-sidebar .pact-nav-caution.btn-primary {
+    background-color: var(--pact-coral);
+    border-color: var(--pact-coral);
+    box-shadow: inset 4px 0 0 #FF9E8A, 0 3px 8px rgba(201, 59, 43, 0.22);
+}
+
+/* ---------- Área de trabajo principal ---------- */
+.pact-main {
+    flex: 1 1 auto;
+    padding: 1.75rem 2rem 2.25rem;
+    max-width: 100%;
+}
+
+.pact-sheet {
+    max-width: 56rem;
+    background-color: var(--pact-surface);
+    border: 1px solid var(--pact-border);
+    border-top: 4px solid var(--pact-green);
+    border-radius: 10px;
+    padding: 1.85rem 2rem;
+    box-shadow: 0 6px 20px rgba(24, 38, 30, 0.05);
+    animation: pact-sheet-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pact-main[data-seccion="consultar"] .pact-sheet {
+    border-top-color: var(--pact-petrol);
+    max-width: 64rem;
+}
+
+.pact-main[data-seccion="cancelar"] .pact-sheet,
+.pact-main[data-seccion="cerrar"] .pact-sheet {
+    border-top-color: var(--pact-coral-bright);
+}
+
+.pact-caution-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    background-color: var(--pact-coral-tint);
+    color: #8E2519;
+    border: 1px solid rgba(201, 59, 43, 0.24);
+    border-radius: 7px;
+    padding: 0.5rem 0.85rem;
+    margin-bottom: 1.15rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+}
+
+/* ---------- Tipografía y encabezados ---------- */
+.pact-sheet h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--pact-petrol);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #E6EEE8;
+    letter-spacing: -0.01em;
+}
+
+.pact-sheet h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--pact-ink);
+    margin-bottom: 0.9rem;
+}
+
+/* ---------- Controles de formulario ---------- */
+.pact-sheet .form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #24352B;
+    margin-bottom: 0.35rem;
+}
+
+.pact-sheet .form-control,
+.pact-sheet .form-select {
+    border-color: var(--pact-border-strong);
+    border-radius: 7px;
+    padding: 0.52rem 0.78rem;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 130ms ease, box-shadow 130ms ease, background-color 220ms ease;
+}
+
+.pact-sheet .form-control:focus,
+.pact-sheet .form-select:focus {
+    border-color: var(--pact-green-dark);
+    box-shadow: 0 0 0 0.22rem rgba(110, 187, 37, 0.24);
+}
+
+.pact-sheet .form-control.pact-autoformatted {
+    background-color: var(--pact-green-tint);
+    border-color: var(--pact-green-dark);
+}
+
+.pact-field-hint {
+    display: block;
+    margin-top: 0.28rem;
+    font-size: 0.78rem;
+    color: var(--pact-muted);
+}
+
+.pact-sheet .btn-primary {
+    background-color: var(--pact-green-dark);
+    border-color: var(--pact-green-dark);
+    font-weight: 600;
+    padding: 0.52rem 1.2rem;
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(64, 128, 25, 0.22);
+    transition: background-color 130ms ease, border-color 130ms ease, transform 90ms ease, box-shadow 130ms ease;
+}
+
+.pact-sheet .btn-primary:hover,
+.pact-sheet .btn-primary:focus-visible {
+    background-color: var(--pact-green-deeper);
+    border-color: var(--pact-green-deeper);
+    box-shadow: 0 4px 10px rgba(47, 97, 18, 0.28);
+}
+
+.pact-sheet .btn-primary:active {
+    transform: translateY(1px);
+}
+
+.pact-main[data-seccion="cancelar"] .pact-sheet form .btn-primary,
+.pact-main[data-seccion="cerrar"] .pact-sheet form .btn-primary {
+    background-color: var(--pact-coral);
+    border-color: var(--pact-coral);
+    box-shadow: 0 2px 6px rgba(201, 59, 43, 0.22);
+}
+
+.pact-main[data-seccion="cancelar"] .pact-sheet form .btn-primary:hover,
+.pact-main[data-seccion="cerrar"] .pact-sheet form .btn-primary:hover {
+    background-color: #A82E20;
+    border-color: #A82E20;
+}
+
+.pact-sheet .btn-outline-secondary {
+    color: var(--pact-petrol);
+    border-color: var(--pact-petrol);
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 0.45rem 1rem;
+}
+
+.pact-sheet .btn-outline-secondary:hover {
+    background-color: var(--pact-petrol);
+    border-color: var(--pact-petrol);
+    color: #FFFFFF;
+}
+
+/* ---------- Alertas de formulario ---------- */
+.pact-sheet .alert {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0.78rem 1rem;
+    animation: pact-alert-enter 190ms ease-out both;
+}
+
+.pact-sheet .alert-success {
+    background-color: var(--pact-green-tint);
+    border-color: #A5D878;
+    border-left: 4px solid var(--pact-green-dark);
+    color: #1F4709;
+}
+
+.pact-sheet .alert-danger {
+    background-color: var(--pact-coral-tint);
+    border-color: #F1B2A8;
+    border-left: 4px solid var(--pact-coral);
+    color: #7E1E14;
+}
+
+.pact-sheet .alert-info {
+    background-color: var(--pact-petrol-tint);
+    border-color: #B3D5E1;
+    border-left: 4px solid var(--pact-petrol);
+    color: #143C49;
+}
+
+/* ---------- Notificaciones Pop flotantes (Toasts) ---------- */
+.pact-toast-stack {
+    position: fixed;
+    top: 6.85rem;
+    right: 1.35rem;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    max-width: 22.5rem;
+    width: calc(100vw - 2.3rem);
+    pointer-events: none;
+}
+
+.pact-toast {
+    pointer-events: auto;
+    background-color: #FFFFFF;
+    border: 1px solid var(--pact-border);
+    border-radius: 11px;
+    box-shadow: 0 12px 30px rgba(18, 34, 25, 0.16), 0 2px 8px rgba(18, 34, 25, 0.08);
+    padding: 0.82rem 0.95rem 0.92rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.72rem;
+    position: relative;
+    overflow: hidden;
+    animation: pact-toast-pop-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.pact-toast.pact-toast--closing {
+    animation: pact-toast-pop-out 180ms ease-in forwards;
+}
+
+.pact-toast-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.pact-toast--success .pact-toast-icon {
+    background-color: var(--pact-green-tint);
+    color: var(--pact-green-dark);
+}
+
+.pact-toast--danger .pact-toast-icon {
+    background-color: var(--pact-coral-tint);
+    color: var(--pact-coral);
+}
+
+.pact-toast--info .pact-toast-icon {
+    background-color: var(--pact-petrol-tint);
+    color: var(--pact-petrol);
+}
+
+.pact-toast-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pact-toast-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--pact-ink);
+    line-height: 1.25;
+    margin-bottom: 0.15rem;
+}
+
+.pact-toast-desc {
+    font-size: 0.8rem;
+    color: var(--pact-muted);
+    line-height: 1.35;
+}
+
+.pact-toast-close {
+    background: transparent;
+    border: none;
+    color: var(--pact-muted);
+    font-size: 1.15rem;
+    line-height: 1;
+    padding: 0.1rem 0.25rem;
+    border-radius: 5px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.pact-toast-close:hover {
+    opacity: 1;
+    background-color: #EFF4F0;
+}
+
+.pact-toast-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    transform-origin: left center;
+    animation: pact-toast-countdown var(--pact-toast-ms, 4400ms) linear forwards;
+}
+
+.pact-toast:hover .pact-toast-bar {
+    animation-play-state: paused;
+}
+
+.pact-toast--success .pact-toast-bar {
+    background-color: var(--pact-green);
+}
+
+.pact-toast--danger .pact-toast-bar {
+    background-color: var(--pact-coral-bright);
+}
+
+.pact-toast--info .pact-toast-bar {
+    background-color: var(--pact-petrol-mid);
+}
+
+/* ---------- Tablas y paginación ---------- */
+.pact-sheet .table {
+    border: 1px solid var(--pact-border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 1.15rem;
+}
+
+.pact-sheet .table thead th {
+    background-color: var(--pact-petrol);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.88rem;
+    border-bottom: none;
+    padding: 0.68rem 0.9rem;
+}
+
+.pact-sheet .table tbody td {
+    padding: 0.65rem 0.9rem;
+    vertical-align: middle;
+}
+
+.pact-sheet .table tbody tr:nth-child(even) td {
+    background-color: #F9FBF9;
+}
+
+.pact-sheet .table tbody tr:hover td {
+    background-color: var(--pact-green-tint);
+}
+
+.pact-sheet .pagination .page-link {
+    color: var(--pact-petrol);
+    border-color: var(--pact-border);
+    font-weight: 500;
+}
+
+.pact-sheet .pagination .page-item.active .page-link {
+    background-color: var(--pact-green-dark);
+    border-color: var(--pact-green-dark);
+    color: #FFFFFF;
+}
+
+/* ---------- Tarjetas operativas de Inicio (/) ---------- */
+.pact-lead {
+    color: var(--pact-muted);
+    font-size: 0.98rem;
+    margin-bottom: 1.5rem;
+}
+
+.pact-area-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.1rem;
+    margin-top: 0.5rem;
+}
+
+.pact-area-card {
+    border: 1px solid var(--pact-border);
+    border-radius: 9px;
+    padding: 1.15rem 1.2rem;
+    background-color: #FAFDFB;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    border-left: 4px solid var(--pact-green);
+}
+
+.pact-area-card--petrol {
+    border-left-color: var(--pact-petrol);
+}
+
+.pact-area-card--caution {
+    border-left-color: var(--pact-coral-bright);
+}
+
+.pact-area-card h2 {
+    font-size: 1.02rem;
+    color: var(--pact-petrol);
+    margin-bottom: 0.35rem;
+}
+
+.pact-area-card p {
+    font-size: 0.86rem;
+    color: var(--pact-muted);
+    margin-bottom: 0;
+}
+
+.pact-area-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.pact-chip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.32rem 0.68rem;
+    border-radius: 6px;
+    background-color: var(--pact-green-tint);
+    color: var(--pact-green-deeper);
+    border: 1px solid rgba(64, 128, 25, 0.24);
+    transition: background-color 130ms ease, color 130ms ease;
+}
+
+.pact-chip-link:hover {
+    background-color: var(--pact-green-dark);
+    color: #FFFFFF;
+}
+
+.pact-chip-link--petrol {
+    background-color: var(--pact-petrol-tint);
+    color: var(--pact-petrol);
+    border-color: rgba(28, 80, 97, 0.24);
+}
+
+.pact-chip-link--petrol:hover {
+    background-color: var(--pact-petrol);
+    color: #FFFFFF;
+}
+
+.pact-chip-link--caution {
+    background-color: var(--pact-coral-tint);
+    color: var(--pact-coral);
+    border-color: rgba(201, 59, 43, 0.24);
+}
+
+.pact-chip-link--caution:hover {
+    background-color: var(--pact-coral);
+    color: #FFFFFF;
+}
+
+.pact-rules-box {
+    margin-top: 1.35rem;
+    padding: 0.85rem 1.05rem;
+    border-radius: 8px;
+    background-color: #F4F8F9;
+    border: 1px solid #D5E3E8;
+    font-size: 0.83rem;
+    color: #2B454E;
+}
+
+/* ---------- Pie de página ---------- */
+.pact-footer {
+    background-color: var(--pact-petrol);
+    color: rgba(255, 255, 255, 0.88);
+    border-top: 3px solid var(--pact-green);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.79rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* ---------- Animaciones y accesibilidad ---------- */
+@keyframes pact-sheet-enter {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pact-alert-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pact-toast-pop-in {
+    0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes pact-toast-pop-out {
+    from {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(18px) scale(0.94);
+    }
+}
+
+@keyframes pact-toast-countdown {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media (max-width: 900px) {
+    .pact-shell {
+        flex-direction: column;
+    }
+    .pact-sidebar {
+        width: 100%;
+        min-width: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--pact-border);
+        padding: 0.85rem 1rem;
+    }
+    .pact-main {
+        padding: 1.15rem 1rem 1.75rem;
+    }
+    .pact-sheet {
+        padding: 1.25rem 1.15rem;
+    }
+}

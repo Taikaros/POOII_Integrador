@@ -1,6 +1,7 @@
 package edu.unam.talleres;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -15,6 +16,7 @@ import java.util.Optional;
 
 import edu.unam.talleres.dto.FormularioInscripcion;
 import edu.unam.talleres.dto.TallerOpcion;
+import edu.unam.talleres.model.EstadoTaller;
 import edu.unam.talleres.model.Taller;
 import edu.unam.talleres.repository.TallerRepository;
 import jakarta.persistence.EntityManager;
@@ -81,9 +83,18 @@ class UC002InscribirUnParticipanteCambioDeTallerTest {
                             "update taller set version = version + 1 where id = ?", tallerId));
             return Optional.ofNullable(taller);
         });
-        when(talleres.findAllByOrderByIdAsc()).thenAnswer(invocacion -> em
-                .createQuery("select t from Taller t order by t.id", Taller.class)
-                .getResultList());
+        // ADR-013 b): el formulario de error vuelve a ofrecer los talleres abiertos.
+        when(talleres.buscarAbiertos(eq(EstadoTaller.ABIERTO), any(LocalDate.class)))
+                .thenAnswer(invocacion -> em
+                        .createQuery("""
+                                select t from Taller t
+                                where t.estado = :estado
+                                  and t.fechaLimite >= :hoy
+                                order by t.id asc
+                                """, Taller.class)
+                        .setParameter("estado", EstadoTaller.ABIERTO)
+                        .setParameter("hoy", invocacion.getArgument(1))
+                        .getResultList());
     }
 
     @AfterEach
