@@ -1,4 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="4" fill="#0d6efd"/>
-  <text x="16" y="22" text-anchor="middle" font-size="16" fill="#ffffff" font-family="sans-serif">T</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Talleres PACT">
+  <defs>
+    <linearGradient id="pact-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1C5061"/>
+      <stop offset="100%" stop-color="#133845"/>
+    </linearGradient>
+    <linearGradient id="pact-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7FD12B"/>
+      <stop offset="100%" stop-color="#408019"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#pact-bg)" stroke="#6EBB25" stroke-width="2.5"/>
+  <path d="M12 11 H52" stroke="#6EBB25" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+  <!-- Paneles modulares PACT -->
+  <rect x="14" y="18" width="16" height="16" rx="4" fill="url(#pact-accent)"/>
+  <rect x="34" y="18" width="16" height="16" rx="4" fill="none" stroke="#6EBB25" stroke-width="2.3"/>
+  <rect x="14" y="38" width="16" height="14" rx="4" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.85"/>
+  <rect x="34" y="38" width="16" height="14" rx="4" fill="url(#pact-accent)"/>
+  <path d="M18.5 26 L21.2 28.8 L26.2 23.2" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38.5 45 L41.2 47.8 L46.2 42.2" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
