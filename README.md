@@ -1,6 +1,8 @@
-# Talleres (PACT) — Página Administradora de Creación de Talleres
+# <img src="src/main/resources/static/logo.svg" alt="Icono PACT" width="38" height="38" align="top"/> Talleres (PACT) — Página Administradora de Creación de Talleres
 
 Aplicación web monolítica modular para la administración integral de actividades, control de cupos, gestión de inscripciones y exportación de nóminas, construida con **Java 21**, **Spring Boot**, **Spring Data JPA**, **H2**, **Flyway**, **JTE** y **Bootstrap 5.3.3** bajo la metodología **AIUP** (*AI Unified Process*) para **Programación Orientada a Objetos II**.
+
+![Tarjeta de vista previa PACT](assets/social-preview.png)
 
 ![Vista general de PACT](assets/01-inicio-pact.png)
 

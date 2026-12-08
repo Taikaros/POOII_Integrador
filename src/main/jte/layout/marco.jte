@@ -6,6 +6,24 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="PACT — Página Administradora de Creación de Talleres. Gestión de actividades, control de cupos, inscripciones y exportación CSV."/>
+    <meta name="theme-color" content="#1C5061"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="PACT · Talleres"/>
+    <meta property="og:title" content="Talleres (PACT) — Página Administradora de Creación de Talleres"/>
+    <meta property="og:description" content="Administración de talleres, control de cupos, inscripciones con asistentes de fecha/DNI, notificaciones Pop y exportación CSV."/>
+    <meta property="og:image" content="/og-pact.png"/>
+    <meta property="og:image:type" content="image/png"/>
+    <meta property="og:image:width" content="1280"/>
+    <meta property="og:image:height" content="640"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" content="Talleres (PACT) — Página Administradora de Creación de Talleres"/>
+    <meta name="twitter:description" content="Administración de talleres, control de cupos, inscripciones y exportación CSV."/>
+    <meta name="twitter:image" content="/og-pact.png"/>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg"/>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"/>
+    <link rel="alternate icon" href="/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
     <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="/estilos.css"/>
     <title>Talleres</title>
