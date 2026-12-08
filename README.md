@@ -48,6 +48,7 @@ Las decisiones vigentes están documentadas en `docs/adr/`:
 - **ADR-010:** El cierre de inscripciones es un estado explícito del taller (`EstadoTaller`).
 - **ADR-011:** El cierre de inscripciones ocupa `/talleres/cerrar` en la barra lateral.
 - **ADR-012:** Filtro por rango de fechas de inicio, paginación con `Pageable` y exportación CSV con patrón Strategy en la consulta.
+- **ADR-013:** Optimización de consultas (N+1, filtros en SQL), índices en `V005`, compresión Gzip y reutilización del navegador Chromium en `*IT`.
 
 ## Patrones y decisiones de diseño
 
