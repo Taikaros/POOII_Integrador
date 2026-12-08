@@ -6,6 +6,7 @@ import java.util.List;
 
 import edu.unam.talleres.dto.TallerOpcion;
 import edu.unam.talleres.model.ConflictoDeConcurrenciaException;
+import edu.unam.talleres.model.EstadoTaller;
 import edu.unam.talleres.model.Taller;
 import edu.unam.talleres.model.TallerException;
 import edu.unam.talleres.repository.TallerRepository;
@@ -33,10 +34,10 @@ public class CierreService {
 
     @Transactional(readOnly = true)
     public List<TallerOpcion> talleres() {
-        // UC-005 BR-001: solo se ofrecen talleres con las inscripciones abiertas.
+        // UC-005 BR-001 / ADR-013 b): solo se ofrecen talleres con las inscripciones
+        // abiertas, filtrados en la base por estado y fecha límite inclusiva.
         LocalDate hoy = LocalDate.now(reloj);
-        return talleres.findAllByOrderByIdAsc().stream()
-                .filter(taller -> taller.estaAbierta(hoy))
+        return talleres.buscarAbiertos(EstadoTaller.ABIERTO, hoy).stream()
                 .map(taller -> new TallerOpcion(taller.getId(), taller.getNombre()))
                 .toList();
     }

@@ -1,0 +1,3 @@
+Comando: /spring-boot-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 11:43:01
