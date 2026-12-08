@@ -1,0 +1,3 @@
+Comando: continuar ses_da9e4583bffe0nxsZ4F5Lsq1ng: Aplicá el mismo navegador Chromium compartido de ADR-013 en UC002IT, UC003IT, UC004IT y UC005IT sin cambiar ninguna aserción y confirmá ./mvnw verify en verde
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 11:48:11
