@@ -1,3 +1,100 @@
 Comando: /spring-boot-test UC-002
 Modelo: opencode/deepseek-v4.1-flash-free
 Inicio: 2026-12-08 11:43:01
+Fin: 2026-12-08 11:53:34  código de salida: 0
+
+[skill]  -> completed
+[glob] docs/use_cases/UC-002* -> completed
+[glob] src/test/java/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/java/edu/unam/talleres/**/*.java -> completed
+[shell] git status --short && git branch --show-current && ls docs/adr 2>/dev/null; ls docs | head -30 -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ./mvnw -q test -Dtest='UC002*Test' 2>&1 | tail -40 -> completed
+[read]  -> completed
+[shell] ls src/main/resources/db/migration && grep -rn "CK_TALLER_ESTADO" -i src/main/resources/db/migration -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] find src/test -type f | sort; ls target/surefire-reports | head -> completed
+[shell] sed -n '1,80p' target/surefire-reports/edu.unam.talleres.UC002InscribirUnParticipanteTest.txt -> completed
+[shell] ./mvnw -q test -Dtest='UC002InscribirUnParticipanteTest#abandonarLaInscripcionDescartaLosDatos' -Dlogging.level.org.hibernate.orm.jdbc.bind=TRACE -Dlogging.level.org.hibernate.SQL=DEBUG 2>&1 | grep -E "insert into taller|binding parameter|CK_TALLER|Tests run" | head -30 -> completed
+[shell] git log --oneline -12; grep -n -A3 -B3 "h2\|spring-boot-starter-parent\|<java.version>" pom.xml | head -60 -> completed
+[shell] git log --oneline -5 -- src/main/resources/db/migration/V004__add_estado_taller.sql src/main/java/edu/unam/talleres/model/Taller.java; ./mvnw -q dependency:list 2>/dev/null | grep -i "h2\|hibernate-core" -> completed
+[shell] head -5 target/surefire-reports/edu.unam.talleres.UC001DarDeAltaUnTallerTest.txt target/surefire-reports/edu.unam.talleres.model.TallerTest.txt target/surefire-reports/edu.unam.talleres.ArquitecturaTest.txt 2>/dev/null; ./mvnw dependency:list -o 2>/dev/null | grep -i "com.h2database\|hibernate-core" -> completed
+[read]  -> completed
+[shell] ./mvnw -q test -Dtest='UC001DarDeAltaUnTallerTest' 2>&1 | tail -5 -> completed
+[shell] git log --oneline -5 -- pom.xml; ./mvnw -q test -Dtest='UC001DarDeAltaUnTallerTest' 2>&1 | grep -m3 -E "ERROR.*Tests run|Check constraint" -> completed
+[shell] ./mvnw test -Dtest='UC001DarDeAltaUnTallerTest' 2>&1 | grep -E "ERROR|Caused by" | head -30 -> completed
+[shell] ./mvnw -q clean test -Dtest='UC002*Test' -Dlogging.level.org.hibernate.orm.jdbc.bind=TRACE 2>&1 | grep -E "binding parameter \(2|Tests run:|ERROR\]   UC002" | head -20 -> completed
+[shell] cd /tmp && H2=$(find ~/.m2 -name 'h2-2.4.240.jar' | head -1) && echo $H2 && cat > T.java <<'EOF'
+import java.sql.*;
+public class T {
+  public static void main(String[] a) throws Exception {
+    Connection c = DriverManager.getConnection("jdbc:h2:mem:t");
+    c.createStatement().execute("create table taller(id bigint, estado varchar(20) not null, constraint ck_taller_estado check (estado in ('ABIERTO','CERRADO')))");
+    PreparedStatement p = c.prepareStatement("insert into taller (estado,id) values (?,?)");
+    p.setObject(1, Enum.valueOf(E.class, "ABIERTO"));
+    p.setLong(2, 1);
+    p.executeUpdate();
+    System.out.println("ok");
+  }
+  enum E { ABIERTO, CERRADO }
+}
+EOF
+javac -cp "$H2" T.java && java -cp "$H2:." T -> completed
+[shell] ls -la --time-style=full-iso target/surefire-reports/*.txt | head; ls -la ~/.m2/repository/com/h2database/h2/; git log --format='%h %ad %s' --date=iso -3 -> completed
+[shell] ls ~/.m2/repository/org/hibernate/orm/hibernate-core/; ps aux | grep -E "opencode|mvn|java" | grep -v grep | head -20 -> completed
+[shell] mkdir -p /tmp/opencode/uc002 && rsync -a --delete --exclude target --exclude .git --exclude registro /home/taik/Projects/POOII_Integrador/ /tmp/opencode/uc002/ && cd /tmp/opencode/uc002 && ./mvnw -q test -Dtest='UC002InscribirUnParticipanteTest' 2>&1 | grep -E "Tests run:|Check constraint|ERROR\]   " | head -20 -> completed
+[shell] head -4 /tmp/opencode/uc002/target/surefire-reports/edu.unam.talleres.UC002InscribirUnParticipanteTest.txt -> completed
+[shell] cd /tmp/opencode/uc002 && ./mvnw -q test -Dtest='UC002InscribirUnParticipanteCambioDeTallerTest,UC002InscribirUnParticipanteConcurrenteTest' 2>&1 | tail -20; head -4 target/surefire-reports/edu.unam.talleres.UC002InscribirUnParticipanteCambioDeTallerTest.txt target/surefire-reports/edu.unam.talleres.UC002InscribirUnParticipanteConcurrenteTest.txt -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && git log --oneline -6 -- src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java src/main/java/edu/unam/talleres/service/InscripcionService.java; git show --stat --oneline 26ff436 | head -20; git show --stat --oneline dc2eb6a | head -30 -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && git show 26ff436 -- src/main/java/edu/unam/talleres/service/InscripcionService.java src/main/java/edu/unam/talleres/repository/TallerRepository.java src/main/resources/db/migration/V005__add_indexes.sql -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && grep -rn "findAllByOrderByIdAsc\|buscarAbiertos" src/test src/main | grep -v target -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] cp /home/taik/Projects/POOII_Integrador/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java /tmp/opencode/uc002/src/test/java/edu/unam/talleres/ && cd /tmp/opencode/uc002 && ./mvnw -q test -Dtest='UC002*Test' >/tmp/opencode/uc002-run.log 2>&1; echo "exit=$?"; grep -E "Tests run:" target/surefire-reports/edu.unam.talleres.UC002*.txt -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && git log --oneline -4 && git status --short | head -20 && diff -r --brief src/main /tmp/opencode/uc002/src/main | head -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && diff -u /tmp/opencode/uc002/src/main/resources/application.properties src/main/resources/application.properties -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && sed -n '1,80p' docs/adr/ADR-013-*.md -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && grep -n -i -E "inscrip|cupo|documento|bedel|plazo|taller" docs/glossary.md | head -40 -> completed
+[read]  -> completed
+[shell] cd /home/taik/Projects/POOII_Integrador && git diff -- src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java -> completed
+`UC-002` — Status: **Approved**. Suites ya existentes cubrían todos los flujos; se reconcilió la prueba de A4 con el refactor de ADR-013.
+
+**Cobertura de la especificación**
+
+| Flujo | Prueba |
+|---|---|
+| Principal | `inscribeUnParticipanteYLoConfirma` (BR-001, BR-004) |
+| A1 Datos faltantes/inválidos | `sinTaller…`, `conTallerInexistente…`, `sinNombre…`, `sinDocumento…` |
+| A2 Cupo completo | `conCupoCompleto…` (BR-002) |
+| A3 Documento ya inscripto | `conDocumentoYaInscripto…` (BR-003) |
+| A4 Taller cambió | `siElTallerCambio…` + `dosInscripcionesSimultaneasSoloConfirmanUna` |
+| A5 Bedel abandona | `abandonarLaInscripcionDescartaLosDatos` |
+| A6 Plazo vencido | `conPlazoVencido…` (BR-005) |
+| A7 Inscripciones cerradas | `conInscripcionesCerradas…` |
+| BR-006 talleres ofrecidos | `elFormularioMuestraLosTalleresAbiertos` |
+
+**Corregido:** `UC002InscribirUnParticipanteCambioDeTallerTest` mockeaba `findAllByOrderByIdAsc`, que `InscripcionService.talleres()` ya no usa tras ADR-013 b). Ahora stubea `buscarAbiertos(ABIERTO, hoy)` con la misma semántica SQL; sin tocar aserciones ni `**Status:**`.
+
+```
+[SEARCH] leer docs/UC-002, ADR-013, glosario, servicio/controlador/entidad   OK
+[CODE]   actualizar mock A4 en UC002…CambioDeTallerTest                      OK
+[TESTS]  UC002*Test en copia aislada (15/15)  33.9s + 1.5s + 1.3s            OK
+```
+
+Aviso: hay varias sesiones `ejecutar.sh` concurrentes sobre el mismo repo (`/implement UC-003`, `/playwright-test`, etc.); en el árbol compartido `target/` se corrompe y da fallos falsos de compilación/H2. La verificación se hizo en `/tmp/opencode/uc002`.
+
+Siguiente: `/coverage-check UC-002`
+
+Sesión: ses_da9e45859ffeKZ4bjj75VC3Ioe
