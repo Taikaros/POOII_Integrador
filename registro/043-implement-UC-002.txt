@@ -1,0 +1,84 @@
+Comando: /implement UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 11:43:01
+Fin: 2026-12-08 11:47:16  código de salida: 0
+
+[skill]  -> completed
+[shell] ls docs/use_cases/ && echo "---" && ls docs/ && echo "---" && cat ejecuutar.sh 2>/dev/null; ls -la | head -40 -> completed
+[shell] find . -name "*.java" -not -path "./target/*" | head -50; echo "---"; find . -name "*.jte" -not -path "./target/*" | head -50 -> completed
+[read]  -> completed
+[shell] git -C . status --short; echo "---BRANCH---"; git branch --show-current; echo "---ADR---"; ls docs/adr -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] grep -nE "FR-002|NFR-001|NFR-002|C-001|C-002|C-003|C-004" docs/requirements.md -> completed
+[shell] ls src/main/resources/db/migration/; echo "---"; grep -rn "inscripcion" src/main/resources/db/migration/ | head -40 -> completed
+[shell] for f in docs/adr/ADR-00*.md docs/adr/ADR-01*.md; do echo "===== $f"; head -30 "$f"; done -> completed
+[read]  -> completed
+[shell] cat registro/043-implement-UC-002.txt; echo "=== LOG ==="; git log --oneline -15 -> completed
+[read]  -> completed
+[shell] grep -rn "EntityGraph\|findAbiertos\|ABIERTO" src/main/java/edu/unam/talleres/repository src/main/java/edu/unam/talleres/service | head -30; echo "---APP PROPS---"; cat src/main/resources/application.properties -> completed
+[read]  -> completed
+[shell] cat src/main/resources/db/migration/V004__add_estado_taller.sql; echo "---"; cat src/main/resources/db/migration/V001__create_taller_table.sql; echo "---"; cat src/main/resources/db/migration/V002__create_inscripcion_table.sql -> completed
+[read]  -> completed
+[shell] grep -rn "talleres()\|findAllByOrderByIdAsc\|estaAbierta" src/test src/main | grep -v target -> completed
+[read]  -> completed
+[shell] head -60 src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java; echo "=== CONC ==="; grep -n "class\|@SpringBootTest\|@DataJpaTest\|MockitoBean\|findAllByOrder" src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteConcurrenteTest.java src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+[edit]  -> error
+[edit]  -> completed
+[read]  -> completed
+[read]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> error
+[edit]  -> error
+[read]  -> completed
+[shell] git diff -- src/main/java | cat -> completed
+[shell] ps -ef | grep -iE "opencode|mvn|java" | grep -v grep | head -20; echo "---MTIME---"; ls -la --time-style=full-iso src/main/java/edu/unam/talleres/repository/ src/main/java/edu/unam/talleres/service/ | grep -E "Repository|Service" -> completed
+[read]  -> completed
+[edit]  -> completed
+[shell] ls src/main/resources/db/migration/; echo "---"; git status --short | head -30; echo "---"; cat src/main/resources/application.properties | tail -5 -> completed
+[write]  -> completed
+[shell] ./mvnw -q compile 2>&1 | tail -40; echo "EXIT=${pipestatus[1]:-$?}" -> completed
+[shell] grep -c "buscarAbiertos" src/main/java/edu/unam/talleres/repository/TallerRepository.java; echo "---UC002---"; sed -n '40,50p' src/main/java/edu/unam/talleres/service/InscripcionService.java; echo "---V005---"; cat src/main/resources/db/migration/V005__add_indexes.sql; echo "---STATUS---"; git status --short -> completed
+[shell] grep -n -A22 "jte-maven-plugin" pom.xml; echo "---JTE STARTER---"; grep -n "jte-spring-boot-starter\|javalin\|jte" pom.xml | head -> completed
+[shell] grep -n "findAllByOrderByIdAsc\|buscarAbiertos" src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java -> completed
+Implementación de **UC-002** verificada y reconciliada con **ADR-013** (nuevo, vinculante).
+
+## Cambios aplicados
+
+| Archivo | Cambio |
+|---|---|
+| `src/main/java/edu/unam/talleres/repository/TallerRepository.java` | Nueva consulta JPQL `buscarAbiertos(estado, hoy)`: `estado = ABIERTO` + `fechaLimite >= :hoy`, ordenada por `id`. |
+| `src/main/java/edu/unam/talleres/service/InscripcionService.java` | `talleres()` filtra ahora en la base (ADR-013 b) y deja de cargar y filtrar en memoria. `UC-002 BR-006` intacta. |
+| `src/main/resources/db/migration/V005__add_indexes.sql` | Los cinco índices de ADR-013 c), sin editar migraciones previas. |
+
+El resto de UC-002 ya estaba conforme: entidad `Taller.inscribir(...)` con BR-001–BR-005 y A4/A7, `Inscripcion` con BR-004, controlador con mensajes A1–A4 y JTE con Bootstrap 5.3.3 dentro de `layout/marco.jte`, `activo = "inscribir"`.
+
+## Verificación
+
+```
+[BUILD] ./mvnw -q compile  ->  EXIT=0
+```
+JTE: `jte-spring-boot-starter-3` + `jte-maven-plugin` con `generate`/`generate-sources`, `sourceDirectory`, `contentType=Html`; `use-precompiled-templates=true`, `development-mode=false`. OK.
+
+## Notas
+
+- En el árbol hay otras corridas paralelas tocando `InscripcionRepository` y `CierreService`; no forman parte de mi cambio, pero el método `buscarAbiertos` compartido ya queda usado por ambas.
+- `UC002InscribirUnParticipanteCambioDeTallerTest` todavía simula `findAllByOrderByIdAsc`; el skill de pruebas debe reapuntarlo a `buscarAbiertos`.
+- ADR-013 d) (Gzip) y e) (Playwright) quedan fuera del alcance de `implement`.
+
+**Preguntas abiertas:** ninguna (UC-002 está `Approved`, sin huecos).
+
+**Siguiente:** `/spring-boot-test UC-002`
+
+Sesión: ses_da9e4585affeCNvuvLVEZgqo0S

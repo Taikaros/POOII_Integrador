@@ -9,18 +9,13 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
-import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
-import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.model.Taller;
 import edu.unam.talleres.repository.InscripcionRepository;
 import edu.unam.talleres.repository.TallerRepository;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,10 +29,6 @@ class UC001DarDeAltaUnTallerIT {
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/uuuu");
 
     private static final String PREFIJO = "IT UC-001 ";
-
-    private static Playwright playwright;
-
-    private static Browser navegador;
 
     @LocalServerPort
     private int puerto;
@@ -58,26 +49,10 @@ class UC001DarDeAltaUnTallerIT {
 
     private Page pagina;
 
-    @BeforeAll
-    static void lanzarElNavegador() {
-        playwright = Playwright.create();
-        navegador = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
-    }
-
-    @AfterAll
-    static void cerrarElNavegador() {
-        if (navegador != null) {
-            navegador.close();
-        }
-        if (playwright != null) {
-            playwright.close();
-        }
-    }
-
     @BeforeEach
     void abrirUnaPagina() {
         limpiar();
-        contexto = navegador.newContext();
+        contexto = NavegadorCompartido.navegador().newContext();
         pagina = contexto.newPage();
     }
 

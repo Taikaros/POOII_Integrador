@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import edu.unam.talleres.model.EstadoTaller;
 import edu.unam.talleres.model.Taller;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
@@ -16,6 +17,16 @@ import org.springframework.data.repository.query.Param;
 public interface TallerRepository extends JpaRepository<Taller, Long> {
 
     List<Taller> findAllByOrderByIdAsc();
+
+    // ADR-013 b): el combo de talleres abiertos se filtra en la base por estado y
+    // fecha límite inclusiva, sin cargar talleres cerrados o vencidos.
+    @Query("""
+            select t from Taller t
+            where t.estado = :estado
+              and t.fechaLimite >= :hoy
+            order by t.id asc
+            """)
+    List<Taller> buscarAbiertos(@Param("estado") EstadoTaller estado, @Param("hoy") LocalDate hoy);
 
     // UC-004 BR-003 / BR-004 / C-006: el listado incluye todos los talleres, filtrado
     // por fecha de inicio inclusiva y paginado en la base de datos.

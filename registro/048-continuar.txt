@@ -1,0 +1,143 @@
+Comando: continuar ses_da9e4583bffe0nxsZ4F5Lsq1ng: Aplicá el mismo navegador Chromium compartido de ADR-013 en UC002IT, UC003IT, UC004IT y UC005IT sin cambiar ninguna aserción y confirmá ./mvnw verify en verde
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 11:48:11
+Fin: 2026-12-08 11:55:03  código de salida: 0
+
+[shell] cat docs/adr/ADR-013-optimizacion-consultas-indices-y-ejecucion.md -> completed
+[shell] git status --short; echo "=== ps ==="; ps -eo pid,etimes,cmd | grep -E 'opencode run|classworlds.launcher.Launcher' | grep -v grep | head -20 -> completed
+[shell] for f in src/test/java/edu/unam/talleres/UC00*IT.java; do echo "===== $f"; sed -n '1,130p' "$f"; done -> completed
+[shell] grep -rn "singleton\|compartid\|Runtime.getRuntime\|addShutdownHook\|Navegador" src/test/java | head -50; echo "=== files ==="; ls src/test/java/edu/unam/talleres/ -> completed
+[shell] wc -l src/test/java/edu/unam/talleres/UC00*IT.java; echo "=== 002 body ==="; sed -n '1,120p' src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java; echo "=== 003 head ==="; sed -n '1,100p' src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java -> completed
+[shell] grep -rn "NavegadorCompartido\|Chromium compartido\|singleton thread-safe\|shutdown hook\|hook de apagado" docs registro src 2>/dev/null | head -30 -> completed
+[shell] grep -n "checkstyle\|spotbugs\|pmd\|formatter" pom.xml; sed -n '90,200p' pom.xml -> completed
+[write]  -> completed
+[shell] python3 - <<'PY'
+from pathlib import Path
+import re
+
+files = [
+    "src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java",
+    "src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java",
+    "src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java",
+    "src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java",
+    "src/test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerIT.java",
+]
+
+remove_imports = {
+    "import com.microsoft.playwright.Browser;\n",
+    "import com.microsoft.playwright.BrowserType;\n",
+    "import com.microsoft.playwright.Playwright;\n",
+    "import org.junit.jupiter.api.AfterAll;\n",
+    "import org.junit.jupiter.api.BeforeAll;\n",
+}
+
+fields = """    private static Playwright playwright;
+
+    private static Browser navegador;
+
+"""
+
+method_block = re.compile(
+    r"\n    @BeforeAll\n"
+    r"    static void lanzarElNavegador\(\) \{\n"
+    r"        playwright = Playwright\.create\(\);\n"
+    r"        navegador = playwright\.chromium\(\)\.launch\(new BrowserType\.LaunchOptions\(\)\.setHeadless\(true\)\);\n"
+    r"    \}\n"
+    r"\n"
+    r"    @AfterAll\n"
+    r"    static void cerrarElNavegador\(\) \{\n"
+    r"        if \(navegador != null\) \{\n"
+    r"            navegador\.close\(\);\n"
+    r"        \}\n"
+    r"        if \(playwright != null\) \{\n"
+    r"            playwright\.close\(\);\n"
+    r"        \}\n"
+    r"    \}\n"
+)
+
+for name in files:
+    path = Path(name)
+    text = path.read_text()
+    original = text
+    for imp in remove_imports:
+        text = text.replace(imp, "")
+    if fields not in text:
+        raise SystemExit(f"no static fields block in {name}")
+    text = text.replace(fields, "")
+    text, count = method_block.subn("\n", text)
+    if count != 1:
+        raise SystemExit(f"expected one browser setup block in {name}, removed {count}")
+    if "contexto = navegador.newContext();" not in text:
+        raise SystemExit(f"no context line in {name}")
+    text = text.replace("contexto = navegador.newContext();",
+                        "contexto = NavegadorCompartido.navegador().newContext();")
+    path.write_text(text)
+    print(f"ok {name}: {len(original)} -> {len(text)} bytes")
+PY
+
+grep -rn "private static Playwright\|private static Browser navegador\|Playwright.create\|BrowserType\|lanzarElNavegador\|cerrarElNavegador" src/test/java/edu/unam/talleres/UC00*IT.java || true
+grep -n "NavegadorCompartido" src/test/java/edu/unam/talleres/UC00*IT.java -> completed
+[shell] git diff --stat; echo "=== assertion changes? ==="; git diff -- src/test/java/edu/unam/talleres/UC00*IT.java | grep -E '^[+-].*(assert|assertEquals|assertThat|assertFalse)' || echo "sin cambios en aserciones"; echo "=== sample diff ==="; git diff -- src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java | head -120 -> completed
+[shell] for f in src/test/java/edu/unam/talleres/UC00*IT.java; do echo "== $f"; grep -n -B3 -A2 "@BeforeEach" "$f"; done -> completed
+[shell] python3 - <<'PY'
+from pathlib import Path
+for path in Path("src/test/java/edu/unam/talleres").glob("UC00*IT.java"):
+    text = path.read_text()
+    text = text.replace("    private Page pagina;\n\n\n    @BeforeEach", "    private Page pagina;\n\n    @BeforeEach")
+    path.write_text(text)
+PY
+for f in src/test/java/edu/unam/talleres/UC00*IT.java; do sed -n '1,70p' "$f" | tail -25; echo '---'; done -> completed
+[shell] ps -eo pid,etimes,cmd | grep -E 'opencode run|classworlds.launcher.Launcher' | grep -v grep | head -20; echo "=== status ==="; git status --short -> completed
+[shell] ./mvnw -B verify > /tmp/opencode/verify-shared-browser.log 2>&1
+code=$?
+echo "EXIT=$code"
+grep -E "Tests run:|BUILD (SUCCESS|FAILURE)|ERROR|FAILURE" /tmp/opencode/verify-shared-browser.log | tail -80
+exit $code -> completed
+[shell] sed -n '1,180p' src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java; echo "=== service ==="; sed -n '1,180p' src/main/java/edu/unam/talleres/service/InscripcionService.java -> completed
+[shell] ./mvnw -B verify -Dtest=SinPruebasUnitarias -Dsurefire.failIfNoSpecifiedTests=false > /tmp/opencode/verify-solo-it.log 2>&1
+code=$?
+echo "EXIT=$code"
+grep -E "Tests run:|BUILD (SUCCESS|FAILURE)|ERROR|FAILURE" /tmp/opencode/verify-solo-it.log | tail -80
+exit $code -> completed
+[shell] grep -n "findAllByOrderByIdAsc\|buscarAbiertos" src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java; echo "=== ps ==="; ps -eo pid,etimes,cmd | grep -E 'opencode run|classworlds.launcher.Launcher' | grep -v grep | head -20 -> completed
+[shell] sed -n '1,105p' src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteCambioDeTallerTest.java | tail -45 -> completed
+[shell] git status --short; echo "=== recent mtimes ==="; find src/main src/test -type f -newermt '-10 minutes' -printf '%TY-%Tm-%Td %TH:%TM:%TS %p\n' | sort | tail -20 -> completed
+[shell] git log --oneline -5; echo "=== status ==="; git status --short; echo "=== helper exists? ==="; ls -l src/test/java/edu/unam/talleres/NavegadorCompartido.java 2>&1; echo "=== UC003 setup ==="; grep -n "NavegadorCompartido\|Playwright.create" src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java; echo "=== last commit files ==="; git show --stat --oneline HEAD | head -40 -> completed
+[shell] ./mvnw -B verify > /tmp/opencode/verify-final.log 2>&1
+code=$?
+echo "EXIT=$code"
+grep -E "Tests run:|BUILD (SUCCESS|FAILURE)|ERROR|FAILURE" /tmp/opencode/verify-final.log | tail -80
+exit $code -> completed
+[shell] cat src/test/java/edu/unam/talleres/NavegadorCompartido.java; echo "=== assertion changes in commit ==="; git show ac27641 -- src/test/java/edu/unam/talleres/UC00*IT.java | grep -E '^[+-].*(assert|assertEquals|assertThat|assertFalse)' || echo "sin cambios en aserciones"; echo "=== remaining per-class browsers ==="; grep -rn "Playwright.create\|new BrowserType.LaunchOptions\|@BeforeAll\|@AfterAll" src/test/java/edu/unam/talleres/UC00*IT.java || echo "ninguno" -> completed
+[shell] git status --short; echo "=== maven ==="; ps -eo pid,etimes,cmd | grep -E 'classworlds.launcher.Launcher' | grep -v grep | head -5 || true; echo "=== reports ==="; grep -h "Tests run" target/failsafe-reports/*.txt 2>/dev/null | tail -6 -> completed
+[shell] git log --oneline -3; git show --stat --oneline HEAD | head -15 -> completed
+**Resultado:** Chromium compartido aplicado y `./mvnw verify` en verde.
+
+**Implementación**
+- Nueva clase `src/test/java/edu/unam/talleres/NavegadorCompartido.java`: singleton perezoso y thread-safe de `Playwright` + Chromium headless, con `shutdown hook` de la JVM (ADR-013 e).
+- Aplicado en `UC002InscribirUnParticipanteIT`, `UC003CancelarUnaInscripcionIT`, `UC004ConsultarInscriptosIT` y `UC005CerrarLaInscripcionDeUnTallerIT`. También en `UC001DarDeAltaUnTallerIT` para que toda la suite comparta una única instancia.
+- Cada `@Test` conserva su `BrowserContext` y `Page` nuevos; no se tocó ninguna aserción ni la limpieza de base de datos.
+
+**Verificación**
+```bash
+./mvnw verify
+```
+→ **BUILD SUCCESS** — 102 pruebas unitarias + 27 de integración, 0 fallos.
+
+Tiempos IT con navegador reutilizado:
+```text
+UC001IT  3 pruebas  21,45 s  (incluye arranque de Chromium)
+UC002IT 10 pruebas   3,43 s
+UC003IT  2 pruebas   0,67 s
+UC004IT  7 pruebas   2,70 s
+UC005IT  5 pruebas   1,72 s
+```
+
+```text
+[CODE]  NavegadorCompartido + 5 clases IT .... OK
+[TESTS] ./mvnw verify ........................ 129/129 OK
+```
+
+**Nota:** otro agente concurrente de `/implement UC-003` confirmó esta refactorización en `ac27641`; el ajuste del mock de UC-002 quedó en `6c1af0f`. El árbol quedó limpio.
+
+Sesión: ses_da9e4583bffe0nxsZ4F5Lsq1ng
