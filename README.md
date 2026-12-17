@@ -2,6 +2,15 @@
 
 Aplicación web monolítica modular para la administración integral de actividades, control de cupos, gestión de inscripciones y exportación de nóminas, construida con **Java 21**, **Spring Boot**, **Spring Data JPA**, **H2**, **Flyway**, **JTE** y **Bootstrap 5.3.3** bajo la metodología **AIUP** (*AI Unified Process*) para **Programación Orientada a Objetos II**.
 
+## Integrantes
+
+- Morel Garda Luca
+- Preste Jose
+- Krauss Leandro
+- Ledesma Junior
+- Lang Stepha
+- Sosa Hugo
+
 ![Tarjeta de vista previa PACT](assets/social-preview.png)
 
 ![Vista general de PACT](assets/01-inicio-pact.png)
